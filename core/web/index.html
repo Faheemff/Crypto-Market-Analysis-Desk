@@ -494,6 +494,16 @@
       font-size: 11px;
     }
 
+    .deployment-notice {
+      margin: 10px 0;
+      padding: 12px 14px;
+      border: 1px solid #d6a33b;
+      border-radius: 10px;
+      background: #fff7df;
+      color: #44330d;
+      font-weight: 650;
+    }
+
     @media(max-width:1050px) {
       .charts {
         grid-template-columns: 1fr 1fr;
@@ -1042,6 +1052,7 @@
           id="timezone" class="connection">Timezone</span><span id="connection" class="connection">Connecting…</span>
       </div>
     </header>
+    <div id="deployment-notice" class="deployment-notice" role="status" hidden></div>
     <div class="pair-bar"><span class="metric-label">Live configured USDT pairs</span>
       <div id="pair-tabs" class="pair-tabs"></div><span class="connection">Select a pair to switch charts</span>
     </div>
@@ -1898,7 +1909,7 @@
       card.querySelector(".mini-chart-meta").textContent = `${market?.data_source || externalSourceLabels[item.source]} · ${label}${market ? ` · ${form ? "LIVE CANDLE" : "LIVE DATA"} ${number(form?.c ?? market.price, 5)} · ${String(market.timeframe_analysis?.[item.timeframe]?.trend || "ranging").toUpperCase()}${market.stale ? " · RECONNECTING" : ""}` : " · loading history…"}${error ? ` · ${error}` : ""}`;
       const canvas = card.querySelector("canvas"), revision = `${key}::${market?.updated_at || "loading"}::${canvas.clientWidth}::${canvas.clientHeight}`; if (canvas.dataset.marketRevision !== revision) { drawChart(canvas, market?.candles?.[item.timeframe] || [], market || { symbol: item.symbol, forming_candles: {}, chart_layers: {}, strategy_timeframes: {} }, null, item.timeframe, `external-chart-readout-${index}`); canvas.dataset.marketRevision = revision; }
     }
-    function refreshExternalChartKey(key) { const item = externalChartCards.find(entry => externalChartKey(entry) === key); if (!item) return; renderExternalCard(item); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); }
+    function refreshExternalChartKey(key) { const item = externalChartCards.find(entry => externalChartKey(entry) === key); if (!item) return; renderExternalCard(item); if (externalFocusKey === key && selectedPage === "charts") renderExternalFocus(item); }
     function renderExternalMarketGrid() {
       const root = $("external-chart-grid"), cards = externalChartCards || [], keys = cards.map(externalChartKey), keyText = keys.join("|");
       if (root.dataset.keys !== keyText) { root.replaceChildren(); cards.forEach((item, index) => root.append(makeExternalChartCard(item, index))); root.dataset.keys = keyText; }
@@ -1908,15 +1919,15 @@
     function makeExternalChartCard(item, index) {
       const card = document.createElement("article"); card.className = "multi-chart-card"; card.dataset.chartKey = externalChartKey(item);
       const head = document.createElement("div"), labels = document.createElement("div"), name = document.createElement("div"), meta = document.createElement("div"), buttons = document.createElement("div"), open = document.createElement("button"), remove = document.createElement("button");
-      head.className = "mini-chart-head"; name.className = "mini-chart-name"; meta.className = "mini-chart-meta"; buttons.className = "mini-chart-buttons"; open.type = remove.type = "button"; open.textContent = "Open full page"; remove.textContent = "Remove"; remove.title = `Remove ${item.symbol} ${item.timeframe} chart`; open.addEventListener("click", event => { event.stopPropagation(); externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } toggleChartFullscreen(true); }); remove.addEventListener("click", event => { event.stopPropagation(); removeExternalChart(item); });
+      head.className = "mini-chart-head"; name.className = "mini-chart-name"; meta.className = "mini-chart-meta"; buttons.className = "mini-chart-buttons"; open.type = remove.type = "button"; open.textContent = "Open full page"; remove.textContent = "Remove"; remove.title = `Remove ${item.symbol} ${item.timeframe} chart`; open.addEventListener("click", event => { event.stopPropagation(); externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } else renderExternalFocus(item); toggleChartFullscreen(true); }); remove.addEventListener("click", event => { event.stopPropagation(); removeExternalChart(item); });
       buttons.append(open, remove); labels.append(name, meta); head.append(labels, buttons); const canvas = document.createElement("canvas"); canvas.id = `external-chart-canvas-${index}`; canvas.setAttribute("aria-label", `${item.symbol} ${item.timeframe} ${externalSourceLabels[item.source]} candlestick chart`); const readout = document.createElement("div"); readout.id = `external-chart-readout-${index}`; readout.className = "multi-chart-readout"; readout.textContent = "Loading market history…"; card.append(head, canvas, readout);
-      card.addEventListener("click", event => { if (event.target.closest("button")) return; externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } }); return card;
+      card.addEventListener("click", event => { if (event.target.closest("button")) return; externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } else renderExternalFocus(item); }); return card;
     }
     async function ensureExternalChart(item) {
       const key = externalChartKey(item); if (externalLoads.has(key)) return externalLoads.get(key);
       const request = (async () => {
-        try { const payload = await fetchExternalMarket(item, 500); if (!activeExternalChart(key)) return; mergeExternalPayload(item, payload); externalErrors.delete(key); renderExternalCard(item); startExternalLive(item, key); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); }
-        catch (error) { if (activeExternalChart(key)) { externalErrors.set(key, error?.message || "Chart history unavailable."); renderExternalCard(item); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); } }
+        try { const payload = await fetchExternalMarket(item, 500); if (!activeExternalChart(key)) return; mergeExternalPayload(item, payload); externalErrors.delete(key); renderExternalCard(item); startExternalLive(item, key); if (externalFocusKey === key && selectedPage === "charts") renderExternalFocus(item); }
+        catch (error) { if (activeExternalChart(key)) { externalErrors.set(key, error?.message || "Chart history unavailable."); renderExternalCard(item); if (externalFocusKey === key && selectedPage === "charts") renderExternalFocus(item); } }
         finally { externalLoads.delete(key); }
       })(); externalLoads.set(key, request); return request;
     }
@@ -2052,7 +2063,11 @@
       selectedPage = name;
       document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
       document.querySelectorAll(".page-tab").forEach(button => { const active = button.dataset.page === name; button.classList.toggle("active", active); button.setAttribute("aria-selected", String(active)); });
-      if (name === "charts" && state) { renderChartExplorer(state.symbols.find(item => item.symbol === selected) || state.symbols[0], state.symbols); loadExternalCatalog(); }
+      if (name === "charts") {
+        if (state) renderChartExplorer(state.symbols.find(item => item.symbol === selected) || state.symbols[0], state.symbols);
+        else renderExternalMarketGrid();
+        loadExternalCatalog();
+      }
     }
     document.querySelectorAll(".page-tab").forEach(button => button.addEventListener("click", () => activatePage(button.dataset.page)));
     document.querySelectorAll("[data-chart-layer]").forEach(input => input.addEventListener("change", () => {
@@ -2075,7 +2090,7 @@
       if (state) requestAnimationFrame(() => render(state));
     }
     $("chart-fullscreen").addEventListener("click", () => toggleChartFullscreen());
-    $("chart-focus-source-reset").addEventListener("click", () => { externalFocusKey = null; if (state) render(state); });
+    $("chart-focus-source-reset").addEventListener("click", () => { externalFocusKey = null; if (state) render(state); else renderExternalMarketGrid(); });
     setupExternalChartControls();
     document.addEventListener("keydown", event => { if (event.key === "Escape" && $("chart-explorer-card").classList.contains("is-fullscreen")) toggleChartFullscreen(false); });
     function connect() {
@@ -2085,8 +2100,30 @@
       socket.onclose = () => { setText("connection", "Disconnected · reconnecting…"); setTimeout(connect, 1500); };
       socket.onerror = () => socket.close();
     }
-    window.addEventListener("resize", () => { if (state) render(state); });
-    connect();
+    window.addEventListener("resize", () => { if (state) render(state); else if (externalFocusKey) { const item = externalChartCards?.find(entry => externalChartKey(entry) === externalFocusKey); if (item) renderExternalFocus(item); } });
+    async function startDashboard() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (response.ok) {
+          const deployment = await response.json();
+          if (deployment.signal_feed_available === false) {
+            $("deployment-notice").hidden = false;
+            $("deployment-notice").textContent = "Vercel chart mode: Binance charts are live and read-only. The strategy BUY/SELL signal feed requires the separate bot process; this deployment will not create trading signals.";
+            setText("mode-badge", "CHARTS ONLY");
+            setText("connection", "Vercel · live chart data · bot feed offline");
+            document.querySelector(".pair-bar").hidden = true;
+            ["overview", "plan", "news"].forEach(name => {
+              document.querySelector(`[data-page="${name}"]`).hidden = true;
+              document.getElementById(`page-${name}`).hidden = true;
+            });
+            activatePage("charts");
+            return;
+          }
+        }
+      } catch { }
+      connect();
+    }
+    startDashboard();
   </script>
 </body>
 

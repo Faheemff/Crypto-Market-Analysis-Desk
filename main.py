@@ -37,6 +37,7 @@ from core.smc.zones import range_position
 from core.storage import Database
 from core.utils import utc_now_ms
 from core.web_dashboard import WebDashboard
+from vercel_app import app
 
 
 def validate_live_safeguards(
