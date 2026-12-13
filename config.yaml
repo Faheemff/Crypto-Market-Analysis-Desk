@@ -1,0 +1,70 @@
+exchange:
+  name: mexc
+  market_type: swap
+  symbols: ["BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT", "XRP/USDT:USDT", "DOGE/USDT:USDT"]
+  leverage_cap: 5
+  margin_mode: isolated
+timeframes: {entry: "1m", trend: "15m", htf: "1h", charts: ["5m", "4h", "1d"]}
+mode_defaults: {mode: paper, live_confirmed: false}
+smc:
+  swing_lookback: 5
+  min_rr: 2.0
+  score_threshold: 70
+  weights:
+    htf_alignment: 18
+    structure_break: 14
+    zone_quality: 16
+    fvg_confluence: 10
+    sweep_present: 10
+    premium_discount: 10
+    killzone: 6
+    momentum: 8
+    microstructure: 8
+  killzones_utc: ["07:00-10:00", "12:00-15:00"]
+  killzones_enabled: true
+  ob_max_age_candles: 100
+  fvg_min_size_atr: 0.2
+  displacement_atr: 1.5
+  entry_type: limit
+indicators:
+  rsi: 14
+  ema_fast: 20
+  ema_slow: 50
+  ema_trend: 200
+  atr: 14
+  bb: [20, 2]
+  macd: [12, 26, 9]
+  stoch: [14, 3, 3]
+microstructure:
+  ob_depth_levels: 10
+  obi_threshold: 0.15
+  max_spread_bps: 3.0
+  cvd_window_sec: 60
+risk:
+  risk_per_trade_pct: 1.0
+  daily_loss_limit_pct: 3.0
+  max_consecutive_losses: 5
+  cooldown_minutes: 30
+  max_open_positions: 2
+  max_trades_per_day: 30
+  max_fee_slippage_to_target_ratio: 0.25
+  min_rr: 2.0
+fees: {taker_bps: 6.0, maker_bps: 2.0, slippage_bps: 2.0}
+ai:
+  enabled: false
+  model: ""
+  min_confidence: 65
+  timeout_sec: 5
+  max_calls_per_minute: 6
+paper: {starting_balance_usdt: 1000, funding_bps_per_8h: 0}
+execution: {entry_fill_timeout_sec: 10, retry_attempts: 5}
+dashboard:
+  web_port: 8765
+  news_refresh_sec: 60
+  news_feeds:
+    - "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    - "https://cointelegraph.com/rss"
+candle_window: 500
+stale_after_sec: 15
+reconcile_minutes: 5
+database_url: "sqlite:///scalper.db"

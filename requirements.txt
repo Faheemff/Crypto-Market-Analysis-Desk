@@ -1,0 +1,15 @@
+ccxt>=4.5.97
+MetaTrader5>=5.0.6231; sys_platform == "win32"
+pandas
+numpy
+aiohttp
+sqlalchemy
+python-dotenv
+pydantic>=2
+pyyaml
+loguru
+rich
+pytest
+pytest-asyncio
+# Optional at runtime; the AI filter is disabled by default.
+anthropic

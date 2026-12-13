@@ -1,0 +1,2093 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Market Analysis Desk</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1018;
+      --panel: #111a26;
+      --panel2: #0e1722;
+      --line: #223044;
+      --muted: #8fa1b8;
+      --text: #e7edf5;
+      --green: #36d399;
+      --red: #ff6b75;
+      --blue: #6fa8ff;
+      --amber: #f4bd50;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #152336 0, #0b1018 50%);
+      color: var(--text);
+      font: 14px/1.45 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    }
+
+    .shell {
+      max-width: 1600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .page-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 0 0 14px;
+      padding-bottom: 2px;
+    }
+
+    .page-tab,
+    .tf-button {
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      font: inherit;
+    }
+
+    .page-tab.active,
+    .tf-button.active {
+      color: var(--text);
+      background: #1a2a3c;
+      border-color: var(--blue);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .decision-banner {
+      border-left: 4px solid var(--amber);
+      margin-bottom: 12px;
+    }
+
+    .decision-banner.long {
+      border-left-color: var(--green);
+    }
+
+    .decision-banner.short {
+      border-left-color: var(--red);
+    }
+
+    .decision-title {
+      font-size: 22px;
+      font-weight: 850;
+      margin-bottom: 4px;
+    }
+
+    .decision-copy {
+      color: var(--muted);
+    }
+
+    .timeframe-guide {
+      margin-top: 10px;
+      color: #d0d0d0;
+      font-size: 12px;
+    }
+
+    .chart-explorer {
+      margin-bottom: 12px;
+    }
+
+    .chart-explorer canvas {
+      height: min(58vh, 560px);
+      min-height: 340px;
+    }
+
+    .tf-buttons {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+      margin: 8px 0;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .bias-grid,
+    .indicator-grid,
+    .reason-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .bias-card,
+    .explain-card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 11px;
+    }
+
+    .bias-card b,
+    .explain-card b {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .bias-card span,
+    .explain-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .reason-card {
+      background: #1b1c20;
+      border: 1px solid #514326;
+      border-radius: 9px;
+      padding: 12px;
+      margin-top: 9px;
+    }
+
+    .reason-card b {
+      color: var(--amber);
+    }
+
+    .reason-card p {
+      margin: 5px 0 0;
+      color: #dddddd;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #282b33;
+    }
+
+    .status-chip.long {
+      color: var(--green);
+      background: #103326;
+    }
+
+    .status-chip.short {
+      color: var(--red);
+      background: #3b1b22;
+    }
+
+    .status-chip.wait {
+      color: var(--amber);
+      background: #302718;
+    }
+
+    .scan-table td {
+      white-space: normal;
+      min-width: 95px;
+    }
+
+    .scan-table td:first-child {
+      white-space: nowrap;
+    }
+
+    .callout {
+      background: #101e2c;
+      border: 1px solid #29435c;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 10px 0;
+    }
+
+    .chart-detail {
+      color: #d9e4f2;
+      background: var(--panel2);
+      border-radius: 8px;
+      padding: 9px;
+      font: 12px ui-monospace, monospace;
+      min-height: 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 21px;
+      letter-spacing: .02em;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      background: #111a26;
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      border-radius: 9px;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      font-size: 11px;
+    }
+
+    .paper {
+      background: #103326;
+      color: var(--green);
+    }
+
+    .live {
+      background: #3b1b22;
+      color: var(--red);
+    }
+
+    .fresh {
+      color: var(--green);
+    }
+
+    .stale {
+      color: var(--red);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(6, minmax(110px, 1fr));
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: linear-gradient(150deg, rgba(18, 28, 42, .98), rgba(13, 21, 32, .98));
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 8px 24px #0002;
+      min-width: 0;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .charts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 12px;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .chart-head h2,
+    .section-title {
+      font-size: 13px;
+      margin: 0;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .chart-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 255px;
+    }
+
+    .lower {
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .8fr);
+    }
+
+    .signal {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-left: 4px solid var(--amber);
+    }
+
+    .signal.long {
+      border-left-color: var(--green);
+    }
+
+    .signal.short {
+      border-left-color: var(--red);
+    }
+
+    .signal.wait {
+      border-left-color: var(--amber);
+    }
+
+    .signal-name {
+      font-size: 23px;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .level {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .level small {
+      color: var(--muted);
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .level b {
+      display: block;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reasons {
+      color: #c0cada;
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .reasons li {
+      margin: 3px 0;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+
+    .news-item {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .news-item a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .news-item a:hover {
+      color: var(--blue);
+    }
+
+    .news-meta {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 8px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 12px;
+    }
+
+    .connection {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media(max-width:1050px) {
+      .charts {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media(max-width:700px) {
+      .shell {
+        padding: 12px
+      }
+
+      .charts,
+      .lower {
+        grid-template-columns: 1fr
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      .signal {
+        flex-direction: column
+      }
+
+      .levels {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .chart-explorer canvas {
+        min-height: 300px;
+      }
+    }
+
+    /* Bright chart desk: white surfaces, crisp labels, red/green candles. */
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --panel2: #f7f8fa;
+      --line: #e2e6ec;
+      --muted: #667085;
+      --text: #151923;
+      --green: #16834a;
+      --red: #d92d3a;
+      --blue: #3157c8;
+      --amber: #a15c00;
+    }
+
+    body {
+      background: #f5f7fa;
+      color: #151923;
+    }
+
+    .shell {
+      max-width: 1720px;
+    }
+
+    #language-select {
+      width: auto;
+      min-width: 108px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: #fff;
+      border-color: #e2e6ec;
+      box-shadow: 0 5px 18px #1018280b;
+    }
+
+    .level,
+    .bias-card,
+    .explain-card,
+    .news-item {
+      background: #f8f9fb;
+      border-color: #e2e6ec;
+    }
+
+    .page-tab,
+    .tf-button,
+    select {
+      background: #fff;
+      color: #344054;
+      border-color: #d0d5dd;
+    }
+
+    .page-tab.active,
+    .tf-button.active {
+      background: #151923;
+      color: #fff;
+      border-color: #151923;
+    }
+
+    .paper {
+      background: #ecfdf3;
+      color: #067647;
+    }
+
+    .live {
+      background: #fff1f0;
+      color: #b42318;
+    }
+
+    .fresh {
+      color: #067647;
+    }
+
+    .stale {
+      color: #b42318;
+    }
+
+    .decision-banner {
+      border-left-color: #a15c00;
+    }
+
+    .decision-banner.long,
+    .signal.long {
+      border-left-color: #16834a;
+    }
+
+    .decision-banner.short,
+    .signal.short {
+      border-left-color: #d92d3a;
+    }
+
+    .signal.wait {
+      border-left-color: #a15c00;
+    }
+
+    .status-chip,
+    .status-chip.wait {
+      color: #8a4b00;
+      background: #fff7e6;
+      border: 1px solid #fedf89;
+    }
+
+    .status-chip.long {
+      color: #067647;
+      background: #ecfdf3;
+      border: 1px solid #abefc6;
+    }
+
+    .status-chip.short {
+      color: #b42318;
+      background: #fff1f0;
+      border: 1px solid #fecdca;
+    }
+
+    .callout {
+      background: #f5f8ff;
+      border-color: #d6e2ff;
+      color: #26324b;
+    }
+
+    .reason-card {
+      background: #fffbf2;
+      border-color: #f1d7a5;
+    }
+
+    .reason-card b {
+      color: #8a4b00;
+    }
+
+    .reason-card p,
+    .reasons {
+      color: #475467;
+    }
+
+    .news-item a {
+      color: #151923;
+    }
+
+    .news-item a:hover {
+      color: #3157c8;
+      text-decoration: underline;
+    }
+
+    .chart-detail {
+      color: #344054;
+      background: #f8f9fb;
+      border: 1px solid #e2e6ec;
+    }
+
+    .chart-legend {
+      color: #475467;
+    }
+
+    .chart-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .chart-tools label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8f9fb;
+      border: 1px solid #e2e6ec;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
+      color: #344054;
+      cursor: pointer;
+    }
+
+    .chart-tools input {
+      accent-color: #3157c8;
+      margin: 0;
+    }
+
+    .pair-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: -5px 0 14px;
+      padding: 9px 11px;
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 10px;
+    }
+
+    .pair-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .pair-tab {
+      border: 1px solid #d0d5dd;
+      border-radius: 7px;
+      padding: 6px 10px;
+      color: #344054;
+      background: #fff;
+      font: 600 11px ui-sans-serif, system-ui;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pair-tab.active {
+      color: #fff;
+      background: #151923;
+      border-color: #151923;
+    }
+
+    .quote-badge {
+      color: #344054;
+      background: #f2f4f7;
+      border: 1px solid #d0d5dd;
+    }
+
+    @media(max-width:700px) {
+      .pair-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .pair-tabs {
+        width: 100%;
+      }
+    }
+
+    .profit-grid {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      margin-top: 12px;
+    }
+
+    .section-title {
+      color: #151923;
+    }
+
+    .metric-value {
+      color: #151923;
+    }
+
+    .chart-legend .legend-dot {
+      border: 1px solid #667085;
+    }
+
+    .shell {
+      max-width: none;
+      width: 100%;
+      padding: 14px 18px;
+    }
+
+    .chart-explorer {
+      width: 100%;
+    }
+
+    .chart-explorer canvas#chart-focus {
+      height: min(72vh, 900px);
+      min-height: 480px;
+      background: #fff;
+    }
+
+    .focus-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-action {
+      border: 1px solid #c4cbd5;
+      border-radius: 8px;
+      background: #fff;
+      color: #172033;
+      padding: 9px 12px;
+      font: 700 12px system-ui;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chart-action:hover {
+      border-color: #3157c8;
+      background: #f4f7ff;
+    }
+
+    .primary-chart-action {
+      background: #151923;
+      color: #fff;
+      border-color: #151923;
+    }
+
+    .multi-chart-toolbar {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px;
+      margin: 10px 0;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
+      background: #f8f9fb;
+    }
+
+    .multi-chart-toolbar label {
+      display: grid;
+      gap: 4px;
+      color: #475467;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .multi-chart-toolbar select {
+      min-width: 145px;
+      min-height: 36px;
+    }
+
+    .multi-chart-toolbar input {
+      min-width: 220px;
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid #c4cbd5;
+      border-radius: 7px;
+      background: #fff;
+      color: #151923;
+      font: 13px system-ui;
+    }
+
+    .multi-chart-toolbar .sub {
+      margin: 0 0 9px auto;
+    }
+
+    .external-chart-section {
+      border-top: 1px solid #d0d5dd;
+      margin-top: 22px;
+      padding-top: 16px;
+    }
+
+    .multi-chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .multi-chart-card {
+      padding: 10px;
+      border: 1px solid #d0d5dd;
+      border-radius: 10px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .multi-chart-card.selected {
+      border-color: #3157c8;
+      box-shadow: 0 0 0 2px #3157c822;
+    }
+
+    .multi-chart-card .mini-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mini-chart-name {
+      color: #151923;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .mini-chart-meta {
+      color: #475467;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .mini-chart-buttons {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-chart-buttons button {
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
+      padding: 5px 8px;
+      font: 700 10px system-ui;
+      cursor: pointer;
+    }
+
+    .multi-chart-card canvas {
+      height: 330px;
+      min-height: 280px;
+      cursor: crosshair;
+    }
+
+    .multi-chart-readout {
+      margin-top: 5px;
+      padding: 7px 9px;
+      color: #27364a;
+      background: #f1f4f8;
+      border: 1px solid #dce2ea;
+      border-radius: 6px;
+      font: 11px/1.5 ui-monospace, monospace;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-height: 34px;
+    }
+
+    .chart-explorer.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: auto;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      padding: 14px 18px 24px;
+      background: #fff;
+    }
+
+    .chart-explorer.is-fullscreen canvas#chart-focus {
+      height: min(78dvh, 1100px);
+      min-height: 390px;
+    }
+
+    .chart-detail {
+      color: #27364a;
+      font: 12px/1.55 ui-monospace, monospace;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-height: 38px;
+    }
+
+    @media(max-width:700px) {
+      .shell {
+        padding: 10px;
+      }
+
+      .multi-chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .multi-chart-toolbar .sub {
+        width: 100%;
+        margin: 0;
+      }
+
+      .multi-chart-toolbar input {
+        min-width: min(260px, 80vw);
+      }
+
+      .chart-explorer canvas#chart-focus {
+        height: 62vh;
+        min-height: 390px;
+      }
+
+      .multi-chart-card canvas {
+        height: 300px;
+      }
+
+      .chart-explorer.is-fullscreen {
+        padding: 8px;
+      }
+
+      .chart-explorer.is-fullscreen canvas#chart-focus {
+        height: 65dvh;
+        min-height: 320px;
+      }
+
+      .chart-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .focus-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>Market Analysis Desk</h1>
+        <div class="sub">Tick-updated live candles · provisional buyer/seller flow · confirmed rule signals after candle
+          close</div>
+      </div>
+      <div class="controls"><select id="language-select" aria-label="Language" title="Language">
+          <option value="en">English</option>
+          <option value="ur">اردو</option>
+          <option value="hi">हिन्दी</option>
+        </select><select id="symbol-select" aria-label="Trading pair"></select><span id="market-kind"
+          class="badge quote-badge">USDT-M</span><span id="mode-badge" class="badge paper">PAPER</span><span
+          id="timezone" class="connection">Timezone</span><span id="connection" class="connection">Connecting…</span>
+      </div>
+    </header>
+    <div class="pair-bar"><span class="metric-label">Live configured USDT pairs</span>
+      <div id="pair-tabs" class="pair-tabs"></div><span class="connection">Select a pair to switch charts</span>
+    </div>
+    <nav class="page-nav" aria-label="Dashboard pages">
+      <button class="page-tab active" type="button" data-page="overview" aria-selected="true">Overview</button>
+      <button class="page-tab" type="button" data-page="charts" aria-selected="false">Charts</button>
+      <button class="page-tab" type="button" data-page="plan" aria-selected="false">Trade plan & scan</button>
+      <button class="page-tab" type="button" data-page="news" aria-selected="false">News & guide</button>
+    </nav>
+
+    <section class="page active" id="page-overview">
+      <article class="card decision-banner" id="decision-banner">
+        <div class="metric-label">What should I do on this configured pair?</div>
+        <div class="decision-title" id="overview-action">Waiting for market data</div>
+        <div class="decision-copy" id="overview-copy">The rule engine has not issued a decision yet.</div>
+        <div class="timeframe-guide" id="overview-timeframes">Entry chart · trend filter · higher-timeframe context
+        </div>
+      </article>
+      <section class="grid metrics">
+        <article class="card">
+          <div class="metric-label">Last price</div>
+          <div class="metric-value" id="price">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Spread (bps)</div>
+          <div class="metric-value" id="spread">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Order book imbalance</div>
+          <div class="metric-value" id="obi">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">CVD slope</div>
+          <div class="metric-value" id="cvd">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Live price · tick-updated</div>
+          <div class="metric-value" id="live-price">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Active candle timer</div>
+          <div class="metric-value" id="live-bar-state">Waiting</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Live buyer / seller pressure</div>
+          <div class="metric-value" id="live-pressure">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Today's PnL</div>
+          <div class="metric-value" id="pnl">—</div>
+        </article>
+        <article class="card">
+          <div class="metric-label">Daily loss used</div>
+          <div class="metric-value" id="daily-loss">—</div>
+        </article>
+      </section>
+      <section class="grid charts" id="overview-charts"></section>
+      <section class="grid lower">
+        <article class="card signal wait" id="signal-card">
+          <div style="width:100%">
+            <div class="chart-head">
+              <h2>Strategy decision</h2><span id="freshness" class="fresh">FRESH DATA</span>
+            </div>
+            <div id="signal-name" class="signal-name">WAIT</div>
+            <div id="signal-reasons" class="sub">Waiting for a completed candle and valid market data.</div>
+            <div class="levels">
+              <div class="level"><small>Rule score · not win probability</small><b id="score">—</b></div>
+              <div class="level"><small>Entry</small><b id="entry">—</b></div>
+              <div class="level"><small>Stop loss</small><b id="stop">—</b></div>
+              <div class="level"><small>Take profit</small><b id="target">—</b></div>
+            </div>
+            <div class="levels">
+              <div class="level"><small id="entry-trend-label">Entry chart trend</small><b id="structure-trend">—</b>
+              </div>
+              <div class="level"><small>Confirmed swing high</small><b id="swing-high">—</b></div>
+              <div class="level"><small>Confirmed swing low</small><b id="swing-low">—</b></div>
+              <div class="level"><small>Loss streak / cooldown</small><b id="loss-cooldown">—</b></div>
+            </div>
+            <h2 class="section-title" style="margin-top:20px">Open positions</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Side</th>
+                    <th>Quantity</th>
+                    <th>Entry</th>
+                    <th>SL</th>
+                    <th>TP</th>
+                    <th>Unrealized</th>
+                  </tr>
+                </thead>
+                <tbody id="positions">
+                  <tr>
+                    <td colspan="7" class="sub">No open positions</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note">WAIT ka matlab is strategy me abhi entry approved nahi. Chart samajhne aur reasons ke liye
+              Trade plan & scan ya News & guide page kholein.</div>
+          </div>
+        </article>
+        <article class="card">
+          <h2 class="section-title">Multi-timeframe direction</h2>
+          <div class="bias-grid" id="overview-bias"></div>
+          <div class="callout" id="overview-lesson">Green candles close up, red candles close down. EMA lines and volume
+            are context; the rule-based decision is shown separately.</div>
+          <div class="metric-label">Fast / slow EMA</div>
+          <div class="metric-value" id="ema-values">—</div>
+          <div class="metric-label" style="margin-top:12px">RSI · ATR · MACD / signal</div>
+          <div class="metric-value" id="indicator-values">—</div>
+        </article>
+      </section>
+    </section>
+
+    <section class="page" id="page-charts">
+      <article class="card chart-explorer" id="chart-explorer-card">
+        <div class="chart-head">
+          <div>
+            <h2 id="focus-title">Chart explorer</h2>
+            <div class="sub" id="focus-subtitle">Pair and timeframe will appear here.</div>
+          </div>
+          <div class="focus-actions"><span id="focus-trend" class="status-chip wait">Loading</span><button
+              id="chart-focus-source-reset" class="chart-action" type="button" hidden>Back to MEXC chart</button><button
+              id="chart-fullscreen" class="chart-action" type="button">Full page chart</button></div>
+        </div>
+        <div class="tf-buttons" id="timeframe-buttons"></div>
+        <div class="chart-tools" id="chart-tools" aria-label="Chart overlays">
+          <label><input type="checkbox" data-chart-layer="ema" checked> EMA 20 / 50 / 200</label>
+          <label><input type="checkbox" data-chart-layer="bands"> Bollinger bands</label>
+          <label><input type="checkbox" data-chart-layer="zones" checked> Order blocks / FVG</label>
+          <label><input type="checkbox" data-chart-layer="structure" checked> Swings / BOS / CHoCH</label>
+          <label><input type="checkbox" data-chart-layer="liquidity" checked> Liquidity / levels</label>
+          <label><input type="checkbox" data-chart-layer="fib"> Fibonacci</label>
+          <label><input type="checkbox" data-chart-layer="trade" checked> Entry / SL / TP</label>
+        </div>
+        <canvas id="chart-focus" aria-label="Large interactive candlestick chart"></canvas>
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#22c55e"></i>Green candle · close above open</span>
+          <span><i class="legend-dot" style="background:#ef4444"></i>Red candle · close below open</span>
+          <span><i class="legend-dot" style="background:#2563eb"></i>EMA fast</span>
+          <span><i class="legend-dot" style="background:#7c3aed"></i>EMA slow</span>
+          <span><i class="legend-dot" style="background:#ea580c"></i>EMA 200</span>
+          <span><i class="legend-dot" style="background:#0891b2"></i>VWAP</span>
+          <span><i class="legend-dot" style="background:#16a34a"></i>Bullish zones</span>
+          <span><i class="legend-dot" style="background:#dc2626"></i>Bearish zones</span>
+          <span>Bars at bottom = traded volume</span>
+          <span><i class="legend-dot" style="background:#111827"></i>Dotted line = current live price · pressure label
+            is provisional</span>
+        </div>
+        <div id="chart-detail" class="chart-detail">Scroll on chart to zoom · double-click to reset · hover for OHLCV,
+          EMA and VWAP values.</div>
+        <div class="multi-chart-toolbar">
+          <label>Pair<select id="chart-add-symbol" aria-label="Add chart pair"></select></label>
+          <label>Timeframe<select id="chart-add-timeframe" aria-label="Add chart timeframe"></select></label>
+          <button id="chart-add-button" class="chart-action primary-chart-action" type="button">＋ Add chart</button>
+          <span id="chart-grid-note" class="sub">Configured pairs · add/remove charts below</span>
+        </div>
+        <div id="multi-chart-grid" class="multi-chart-grid" aria-label="Multiple live charts"></div>
+        <div class="external-chart-section">
+          <div class="chart-head">
+            <div>
+              <h2>Binance and MT5 market charts</h2>
+              <div class="sub">Every active pair is searchable; chart history loads only for the pairs you add.</div>
+            </div><span class="status-chip wait">READ-ONLY CHART DATA</span>
+          </div>
+          <div class="multi-chart-toolbar external-chart-toolbar">
+            <label>Market source<select id="external-chart-source">
+                <option value="binance-usdm">Binance USDⓈ-M futures</option>
+                <option value="binance-spot">Binance Spot</option>
+                <option value="binance-coinm">Binance COIN-M futures</option>
+                <option value="mt5">MT5 broker · Forex A–Z pairs</option>
+              </select></label>
+            <label>Search pair<input id="external-chart-symbol" list="external-chart-symbol-list" autocomplete="off"
+                placeholder="Type symbol, e.g. BTCUSDT or EURUSD"><datalist
+                id="external-chart-symbol-list"></datalist></label>
+            <label>Timeframe<select id="external-chart-timeframe"></select></label>
+            <button id="external-chart-refresh" class="chart-action" type="button">Refresh markets</button>
+            <button id="external-chart-add" class="chart-action primary-chart-action" type="button">＋ Add market
+              chart</button>
+            <span id="external-chart-status" class="sub">Open Charts to load current Binance markets.</span>
+          </div>
+          <div class="note">Only charts added here use Binance/MT5 data. These extra market charts do not change the
+            MEXC strategy signals or place trades. MT5 requires the desktop terminal open and signed in to your broker.
+          </div>
+          <div class="note">The supplied Forex A–Z pairs are searchable under MT5. Live candles load only when your signed-in broker offers that pair; unavailable pairs are marked.</div>
+          <div id="external-chart-grid" class="multi-chart-grid" aria-label="Binance and MT5 live market charts"></div>
+        </div>
+        <div class="bias-grid" id="chart-bias"></div>
+        <div class="callout">
+          <b id="selected-timeframe-role">Selected chart role</b>
+          <p id="selected-timeframe-explanation" class="decision-copy">Chart ki explanation yahan aayegi.</p>
+          <div id="selected-timeframe-read" class="timeframe-guide">Current trend is loading.</div>
+        </div>
+      </article>
+      <section class="grid metrics indicator-grid" id="chart-indicators"></section>
+    </section>
+
+    <section class="page" id="page-plan">
+      <article class="card signal wait" id="plan-card">
+        <div class="chart-head">
+          <div>
+            <h2>Trade plan · selected pair</h2>
+            <div class="sub" id="plan-pair">—</div>
+          </div><span id="plan-status" class="status-chip wait">WAIT</span>
+        </div>
+        <div class="decision-title" id="plan-action">No entry signal</div>
+        <div class="decision-copy" id="plan-copy">Wait for the configured rules to agree.</div>
+        <div class="note" id="plan-timing">The rule engine evaluates after candle close. The next candle may already
+          have started.</div>
+        <div class="levels">
+          <div class="level"><small>Entry</small><b id="plan-entry">—</b></div>
+          <div class="level"><small>Stop loss</small><b id="plan-stop">—</b></div>
+          <div class="level"><small>Take profit</small><b id="plan-target">—</b></div>
+          <div class="level"><small>Risk / reward</small><b id="plan-rr">—</b></div>
+        </div>
+        <div class="grid profit-grid">
+          <article class="card">
+            <div class="metric-label">Potential gross target move · per 1 base unit</div>
+            <div class="metric-value" id="plan-profit">—</div>
+          </article>
+          <article class="card">
+            <div class="metric-label">Potential gross move</div>
+            <div class="metric-value" id="plan-profit-percent">—</div>
+          </article>
+          <article class="card">
+            <div class="metric-label">Stop distance · per 1 base unit</div>
+            <div class="metric-value" id="plan-risk">—</div>
+          </article>
+        </div>
+        <div id="plan-profit-note" class="note">WAIT: approved entry/target nahi; possible move calculate nahi ho sakta.
+        </div>
+        <div class="reason-grid" id="reason-explanations"></div>
+      </article>
+      <article class="card" style="margin-top:12px">
+        <div class="chart-head">
+          <div>
+            <h2>Configured market scan</h2>
+            <div class="sub" id="watchlist-note">Only configured pairs are monitored.</div>
+          </div><span class="chart-meta" id="scan-count">0 pairs</span>
+        </div>
+        <div class="table-wrap">
+          <table class="scan-table">
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Decision</th>
+                <th>Rule score · not win probability</th>
+                <th>Trend (entry / trend / HTF)</th>
+                <th>Reason / plan</th>
+              </tr>
+            </thead>
+            <tbody id="scan-rows">
+              <tr>
+                <td colspan="5" class="sub">Waiting for market data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <div class="callout">The MEXC strategy scanner checks only pairs listed in <code>config.yaml</code>. The Charts
+        page separately provides searchable Binance Spot, USDⓈ-M, COIN-M, and logged-in MT5 symbol catalogs for
+        read-only charting; add a chart to load its history and live feed. Extra charts do not change the MEXC strategy
+        or trade scanner.</div>
+    </section>
+
+    <section class="page" id="page-news">
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h2>Crypto news</h2>
+            <div class="sub">Configured RSS publishers · refreshed every minute · headlines are context, not trade
+              signals.</div>
+          </div><span id="news-updated" class="chart-meta">Waiting for RSS feeds</span>
+        </div>
+        <div class="news-list" id="news-list">
+          <div class="sub">News is loading.</div>
+        </div>
+        <div class="note">Headlines link to their publishers. Read the full article and verify facts before using them.
+        </div>
+      </article>
+      <article class="card" style="margin-top:12px">
+        <h2 class="section-title">Aasaan chart guide · Roman Urdu</h2>
+        <div class="reason-grid">
+          <div class="explain-card"><b>1m · Entry chart</b><span>Har candle 1 minute ki price movement hai. Bot closed
+              1m candle par entry rules check karta hai; sirf candle green hone par buy nahi.</span></div>
+          <div class="explain-card"><b>15m · Trend filter</b><span>Har candle 15 minutes ki hai. Yeh short-term
+              direction confirm karta hai; bullish ho to strategy short/sell rok sakti hai.</span></div>
+          <div class="explain-card"><b>1h · Bara rujhan</b><span>Har candle 1 hour ki hai. Yeh broader trend dikhata
+              hai, exact entry point nahi.</span></div>
+          <div class="explain-card"><b>Red / green candle</b><span>Green: close, open se upar. Red: close, open se
+              neeche. Wick us candle ka high aur low dikhati hai.</span></div>
+          <div class="explain-card"><b>EMA / VWAP / volume</b><span>Blue fast EMA, purple slow EMA, orange EMA 200; cyan
+              VWAP. Neeche volume bars traded quantity dikhate hain. Yeh context hain, guaranteed signal nahi.</span>
+          </div>
+          <div class="explain-card"><b>BOS / CHoCH</b><span>Confirmed swing ke paar candle close ho to structure break
+              mark hota hai. Yeh past structure batata hai, next move confirm nahi karta.</span></div>
+          <div class="explain-card"><b>Order block / FVG</b><span>Shaded zones strategy ke calculated supply/demand area
+              aur three-candle gap dikhate hain. Zone touch akela entry signal nahi.</span></div>
+          <div class="explain-card"><b>Liquidity / sweep</b><span>EQH/EQL repeated swing levels hain. Sweep marker wick
+              ke level paar ja kar close wapas aane ka recorded pattern dikhata hai.</span></div>
+          <div class="explain-card"><b>Support / resistance / trendline</b><span>Lines confirmed swing highs/lows ko
+              jorti ya extend karti hain; market in levels ko tod sakta hai.</span></div>
+          <div class="explain-card"><b>Fibonacci / equilibrium</b><span>Levels latest confirmed swing range se bante
+              hain. Discount/premium location samajhne ka tool hai, buy/sell guarantee nahi.</span></div>
+          <div class="explain-card"><b>Bollinger bands / ATR / RSI / MACD</b><span>Volatility aur momentum context. In
+              indicators ka crossover ya band touch akela trade trigger nahi.</span></div>
+          <div class="explain-card"><b>Local time zone</b><span>Chart timestamps aapke browser ke local time me hain;
+              daily VWAP reset UTC din ke start par hota hai.</span></div>
+          <div class="explain-card"><b>Profit / risk</b><span>Trade plan ka target-distance gross estimate hai;
+              quantity, fees, slippage ke baghair actual PnL nahi. TP hit hona guaranteed nahi.</span></div>
+          <div class="explain-card"><b>WAIT ka matlab</b><span>Abhi configured filters match nahi. Blank entry/SL/TP ka
+              matlab approved plan nahi; buy/sell force na karein.</span></div>
+        </div>
+        <div class="callout">Current source: MEXC USDT perpetuals. This local page cannot see charts open in another
+          phone app; that broker needs its own data API/feed connection. Rule engine evaluates after a candle closes, so
+          it cannot promise a signal before the next candle starts. Optional AI confirmation is <span
+            id="ai-mode-label">disabled</span>; neither AI nor technical analysis can guarantee a future candle or
+          profit.</div>
+      </article>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const localeStorageKey = "market-analysis-desk-language-v1";
+    const localeText = {
+      ur: {
+        "Market Analysis Desk":"مارکیٹ تجزیہ ڈیسک", "Tick-updated live candles · provisional buyer/seller flow · confirmed rule signals after candle close":"لائیو کینڈلز ہر ٹِک پر اپ ڈیٹ · خریدار/فروخت کنندہ کا عارضی بہاؤ · تصدیق شدہ سگنل کینڈل بند ہونے کے بعد",
+        "Timezone":"ٹائم زون", "Language":"زبان", "Connecting…":"کنیکٹ ہو رہا ہے…", "Overview":"خلاصہ", "Charts":"چارٹس", "Trade plan & scan":"ٹریڈ پلان اور اسکین", "News & guide":"خبریں اور رہنمائی",
+        "What should I do on this configured pair?":"اس منتخب جوڑی پر کیا کرنا چاہیے؟", "Waiting for market data":"مارکیٹ ڈیٹا کا انتظار", "The rule engine has not issued a decision yet.":"قواعد کے نظام نے ابھی فیصلہ نہیں دیا۔", "Entry chart · trend filter · higher-timeframe context":"انٹری چارٹ · رجحان فلٹر · بڑے ٹائم فریم کا تناظر",
+        "Last price":"آخری قیمت", "Spread (bps)":"اسپریڈ (bps)", "Order book imbalance":"آرڈر بُک کا توازن", "CVD slope":"CVD کا رجحان", "Live price · tick-updated":"لائیو قیمت · ہر ٹِک پر اپ ڈیٹ", "Active candle timer":"موجودہ کینڈل کا ٹائمر", "Waiting":"انتظار", "Live buyer / seller pressure":"خریدار / فروخت کنندہ کا لائیو دباؤ", "Today's PnL":"آج کا نفع/نقصان", "Daily loss used":"روزانہ نقصان استعمال",
+        "Strategy decision":"اسٹریٹیجی کا فیصلہ", "FRESH DATA":"تازہ ڈیٹا", "STALE DATA":"پرانا ڈیٹا", "WAIT":"انتظار", "WAIT · NO TRADE":"انتظار · کوئی ٹریڈ نہیں", "Waiting for a completed candle and valid market data.":"کینڈل بند ہونے اور درست مارکیٹ ڈیٹا کا انتظار ہے۔", "Rule score · not win probability":"قواعد کا اسکور · جیتنے کا امکان نہیں", "Entry":"انٹری", "Stop loss":"اسٹاپ لاس", "Take profit":"ٹیک پرافٹ", "Entry chart trend":"انٹری چارٹ کا رجحان", "Confirmed swing high":"تصدیق شدہ سوئنگ ہائی", "Confirmed swing low":"تصدیق شدہ سوئنگ لو", "Loss streak / cooldown":"مسلسل نقصانات / وقفہ", "Open positions":"کھلی پوزیشنز", "Pair":"جوڑی", "Side":"سمت", "Quantity":"مقدار", "SL":"SL", "TP":"TP", "Unrealized":"غیر حقیقی نفع/نقصان", "No open positions":"کوئی کھلی پوزیشن نہیں",
+        "Multi-timeframe direction":"مختلف ٹائم فریمز کی سمت", "Green candles close up, red candles close down. EMA lines and volume are context; the rule-based decision is shown separately.":"سبز کینڈل اوپر بند اور سرخ نیچے بند ہوتی ہے۔ EMA لائنیں اور والیوم اضافی تناظر ہیں؛ قواعد کا فیصلہ الگ دکھایا گیا ہے۔", "Fast / slow EMA":"تیز / سست EMA", "RSI · ATR · MACD / signal":"RSI · ATR · MACD / سگنل",
+        "Chart explorer":"چارٹ ایکسپلورر", "Pair and timeframe will appear here.":"جوڑی اور ٹائم فریم یہاں دکھائی دیں گے۔", "Loading":"لوڈ ہو رہا ہے", "Back to MEXC chart":"MEXC چارٹ پر واپس", "Full page chart":"پورے صفحے کا چارٹ", "Exit full page":"فل پیج بند کریں", "Chart overlays":"چارٹ کی تہیں",
+        "Bollinger bands":"بولنگر بینڈز", "Order blocks / FVG":"آرڈر بلاکس / FVG", "Swings / BOS / CHoCH":"سوئنگز / BOS / CHoCH", "Liquidity / levels":"لیکویڈیٹی / لیولز", "Fibonacci":"فبوناچی", "Green candle · close above open":"سبز کینڈل · کلوز اوپن سے اوپر", "Red candle · close below open":"سرخ کینڈل · کلوز اوپن سے نیچے", "EMA fast":"تیز EMA", "EMA slow":"سست EMA", "Bullish zones":"تیزی کے زون", "Bearish zones":"مندی کے زون", "Bars at bottom = traded volume":"نیچے کی سلاخیں = ٹریڈ شدہ والیوم", "Dotted line = current live price · pressure label is provisional":"نقطوں والی لائن = موجودہ لائیو قیمت · دباؤ کا لیبل عارضی ہے", "Scroll on chart to zoom · double-click to reset · hover for OHLCV, EMA and VWAP values.":"زوم کے لیے چارٹ پر اسکرول کریں · ری سیٹ کے لیے ڈبل کلک کریں · OHLCV، EMA اور VWAP دیکھنے کے لیے کرسر رکھیں۔",
+        "Timeframe":"ٹائم فریم", "＋ Add chart":"＋ چارٹ شامل کریں", "Configured pairs · add/remove charts below":"ترتیب دی گئی جوڑیاں · نیچے چارٹ شامل یا حذف کریں", "Binance and MT5 market charts":"Binance اور MT5 مارکیٹ چارٹس", "Every active pair is searchable; chart history loads only for the pairs you add.":"تمام فعال جوڑیاں تلاش کی جا سکتی ہیں؛ ہسٹری صرف شامل کیے گئے چارٹس کی لوڈ ہوگی۔", "READ-ONLY CHART DATA":"صرف دیکھنے کے لیے چارٹ ڈیٹا", "Market source":"مارکیٹ کا ذریعہ", "Binance USDⓈ-M futures":"Binance USDⓈ-M فیوچرز", "Binance Spot":"Binance اسپاٹ", "Binance COIN-M futures":"Binance COIN-M فیوچرز", "MT5 broker symbols":"MT5 بروکر کے سمبل", "Search pair":"جوڑی تلاش کریں", "Type symbol, e.g. BTCUSDT or EURUSD":"سمبل لکھیں، مثلاً BTCUSDT یا EURUSD", "Refresh markets":"مارکیٹس تازہ کریں", "＋ Add market chart":"＋ مارکیٹ چارٹ شامل کریں", "Open Charts to load current Binance markets.":"موجودہ Binance مارکیٹس لوڈ کرنے کے لیے چارٹس کھولیں۔", "Selected chart role":"منتخب چارٹ کا کردار", "Chart ki explanation yahan aayegi.":"چارٹ کی وضاحت یہاں آئے گی۔", "Current trend is loading.":"موجودہ رجحان لوڈ ہو رہا ہے۔", "Multiple live charts":"متعدد لائیو چارٹس", "Binance and MT5 live market charts":"Binance اور MT5 کے لائیو مارکیٹ چارٹس",
+        "Trade plan · selected pair":"ٹریڈ پلان · منتخب جوڑی", "No entry signal":"انٹری سگنل نہیں", "Wait for the configured rules to agree.":"منتخب قواعد کے متفق ہونے کا انتظار کریں۔", "The rule engine evaluates after candle close. The next candle may already have started.":"قواعد کا نظام کینڈل بند ہونے کے بعد جانچتا ہے۔ اگلی کینڈل شاید شروع ہو چکی ہو۔", "Risk / reward":"رسک / انعام", "Potential gross target move · per 1 base unit":"ممکنہ مجموعی ٹارگٹ موو · فی 1 بیس یونٹ", "Potential gross move":"ممکنہ مجموعی موو", "Stop distance · per 1 base unit":"اسٹاپ کا فاصلہ · فی 1 بیس یونٹ", "WAIT: approved entry/target nahi; possible move calculate nahi ho sakta.":"انتظار: منظور شدہ انٹری/ٹارگٹ نہیں؛ ممکنہ موو کا حساب نہیں ہو سکتا۔", "Configured market scan":"ترتیب دی گئی مارکیٹس کا اسکین", "Only configured pairs are monitored.":"صرف ترتیب دی گئی جوڑیاں مانیٹر ہوتی ہیں۔", "Decision":"فیصلہ", "Trend (entry / trend / HTF)":"رجحان (انٹری / رجحان / بڑا ٹائم فریم)", "Reason / plan":"وجہ / پلان", "The MEXC strategy scanner checks only pairs listed in":"MEXC اسٹریٹیجی اسکینر صرف یہاں درج جوڑیاں چیک کرتا ہے:", "Crypto news":"کرپٹو خبریں", "Configured RSS publishers · refreshed every minute · headlines are context, not trade signals.":"ترتیب دیے گئے RSS ناشر · ہر منٹ تازہ · سرخیاں معلومات ہیں، ٹریڈ سگنل نہیں۔", "Waiting for RSS feeds":"RSS فیڈ کا انتظار", "News is loading.":"خبریں لوڈ ہو رہی ہیں۔", "Headlines link to their publishers. Read the full article and verify facts before using them.":"سرخی پر کلک کرنے سے ناشر کا صفحہ کھلے گا۔ استعمال سے پہلے مکمل مضمون پڑھیں اور معلومات کی تصدیق کریں۔", "Aasaan chart guide · Roman Urdu":"آسان چارٹ گائیڈ · اردو", "disabled":"غیر فعال",
+        "Pair and timeframe will appear here.":"جوڑی اور ٹائم فریم یہاں دکھائی دیں گے۔", "Trading pair":"ٹریڈنگ جوڑی", "Dashboard pages":"ڈیش بورڈ کے صفحات", "Add chart pair":"چارٹ کی جوڑی شامل کریں", "Add chart timeframe":"چارٹ کا ٹائم فریم شامل کریں", "Large interactive candlestick chart":"بڑا انٹرایکٹو کینڈل اسٹک چارٹ", "Search pair":"جوڑی تلاش کریں", "Open full page":"پورا صفحہ کھولیں", "Remove":"حذف کریں", "1 minute":"1 منٹ", "5 minutes":"5 منٹ", "15 minutes":"15 منٹ", "30 minutes":"30 منٹ", "1 hour":"1 گھنٹہ", "4 hours":"4 گھنٹے", "1 day":"1 دن", "Live candle feed is loading…":"لائیو کینڈل فیڈ لوڈ ہو رہی ہے…", "Loading market history…":"مارکیٹ کی ہسٹری لوڈ ہو رہی ہے…",
+        "1m · Entry chart":"1m · انٹری چارٹ", "15m · Trend filter":"15m · رجحان فلٹر", "1h · Bara rujhan":"1h · بڑا رجحان", "Red / green candle":"سرخ / سبز کینڈل", "EMA / VWAP / volume":"EMA / VWAP / والیوم", "BOS / CHoCH":"BOS / CHoCH", "Order block / FVG":"آرڈر بلاک / FVG", "Liquidity / sweep":"لیکویڈیٹی / سویپ", "Support / resistance / trendline":"سپورٹ / ریزسٹنس / ٹرینڈ لائن", "Fibonacci / equilibrium":"فبوناچی / توازن", "Bollinger bands / ATR / RSI / MACD":"بولنگر بینڈز / ATR / RSI / MACD", "Local time zone":"مقامی ٹائم زون", "Profit / risk":"منافع / رسک", "WAIT ka matlab":"انتظار کا مطلب",
+        "Har candle 1 minute ki price movement hai. Bot closed 1m candle par entry rules check karta hai; sirf candle green hone par buy nahi.":"ہر کینڈل ایک منٹ کی قیمت کی حرکت دکھاتی ہے۔ بوٹ بند 1m کینڈل پر انٹری کے قواعد چیک کرتا ہے؛ صرف کینڈل سبز ہونے پر خرید نہیں کرتا۔", "Har candle 15 minutes ki hai. Yeh short-term direction confirm karta hai; bullish ho to strategy short/sell rok sakti hai.":"ہر کینڈل 15 منٹ کی ہے۔ یہ قریب کی سمت کی تصدیق کرتا ہے؛ رجحان تیزی کا ہو تو اسٹریٹیجی شارٹ/فروخت روک سکتی ہے۔", "Har candle 1 hour ki hai. Yeh broader trend dikhata hai, exact entry point nahi.":"ہر کینڈل ایک گھنٹے کی ہے۔ یہ بڑا رجحان دکھاتی ہے، درست انٹری پوائنٹ نہیں۔", "Green: close, open se upar. Red: close, open se neeche. Wick us candle ka high aur low dikhati hai.":"سبز: کلوز، اوپن سے اوپر۔ سرخ: کلوز، اوپن سے نیچے۔ وِک اس کینڈل کی بلند اور کم قیمت دکھاتی ہے۔", "Blue fast EMA, purple slow EMA, orange EMA 200; cyan VWAP. Neeche volume bars traded quantity dikhate hain. Yeh context hain, guaranteed signal nahi.":"نیلی تیز EMA، جامنی سست EMA، نارنجی EMA 200؛ فیروزی VWAP۔ نیچے والیوم بارز ٹریڈ کی مقدار دکھاتے ہیں۔ یہ معلومات ہیں، یقینی سگنل نہیں۔", "Confirmed swing ke paar candle close ho to structure break mark hota hai. Yeh past structure batata hai, next move confirm nahi karta.":"تصدیق شدہ سوئنگ سے آگے کینڈل بند ہو تو اسٹرکچر بریک نشان زد ہوتا ہے۔ یہ پچھلا اسٹرکچر دکھاتا ہے، اگلی حرکت کی تصدیق نہیں۔", "Shaded zones strategy ke calculated supply/demand area aur three-candle gap dikhate hain. Zone touch akela entry signal nahi.":"رنگین زون اسٹریٹیجی کے حساب سے سپلائی/ڈیمانڈ ایریا اور تین کینڈلز کا گیپ دکھاتے ہیں۔ زون کو چھونا اکیلا انٹری سگنل نہیں۔", "EQH/EQL repeated swing levels hain. Sweep marker wick ke level paar ja kar close wapas aane ka recorded pattern dikhata hai.":"EQH/EQL دہرائے گئے سوئنگ لیول ہیں۔ سویپ نشان وِک کے لیول سے آگے جانے اور واپس بند ہونے کا ریکارڈ شدہ پیٹرن دکھاتا ہے۔", "Lines confirmed swing highs/lows ko jorti ya extend karti hain; market in levels ko tod sakta hai.":"لائنیں تصدیق شدہ سوئنگ ہائی/لو کو ملاتی یا آگے بڑھاتی ہیں؛ مارکیٹ ان لیولز کو توڑ سکتی ہے۔", "Levels latest confirmed swing range se bante hain. Discount/premium location samajhne ka tool hai, buy/sell guarantee nahi.":"لیول تازہ تصدیق شدہ سوئنگ رینج سے بنتے ہیں۔ ڈسکاؤنٹ/پریمیم کی جگہ سمجھنے کا طریقہ ہیں، خرید/فروخت کی ضمانت نہیں۔", "Volatility aur momentum context. In indicators ka crossover ya band touch akela trade trigger nahi.":"اتار چڑھاؤ اور مومینٹم کا تناظر۔ ان انڈیکیٹرز کا کراس اوور یا بینڈ کو چھونا اکیلا ٹریڈ شروع کرنے کا اشارہ نہیں۔", "Chart timestamps aapke browser ke local time me hain; daily VWAP reset UTC din ke start par hota hai.":"چارٹ کا وقت آپ کے براؤزر کے مقامی وقت کے مطابق ہے؛ روزانہ VWAP، UTC دن کے آغاز پر ری سیٹ ہوتا ہے۔", "Trade plan ka target-distance gross estimate hai; quantity, fees, slippage ke baghair actual PnL nahi. TP hit hona guaranteed nahi.":"ٹریڈ پلان کا ٹارگٹ فاصلہ مجموعی اندازہ ہے؛ مقدار، فیس اور سلپیج کے بغیر یہ اصل نفع/نقصان نہیں۔ TP لگنے کی ضمانت نہیں۔", "Abhi configured filters match nahi. Blank entry/SL/TP ka matlab approved plan nahi; buy/sell force na karein.":"ابھی طے شدہ فلٹرز نہیں ملے۔ خالی انٹری/SL/TP کا مطلب منظور شدہ پلان نہیں؛ زبردستی خرید/فروخت نہ کریں۔",
+        "The MEXC strategy scanner checks only pairs listed in config.yaml. The Charts page separately provides searchable Binance Spot, USDⓈ-M, COIN-M, and logged-in MT5 symbol catalogs for read-only charting; add a chart to load its history and live feed. Extra charts do not change the MEXC strategy or trade scanner.":"MEXC اسٹریٹیجی اسکینر صرف config.yaml میں درج جوڑیاں چیک کرتا ہے۔ چارٹس صفحہ پر Binance Spot، USDⓈ-M، COIN-M اور لاگ اِن MT5 کے سمبل صرف دیکھنے کے لیے الگ موجود ہیں؛ ہسٹری اور لائیو فیڈ لوڈ کرنے کے لیے چارٹ شامل کریں۔ اضافی چارٹس MEXC اسٹریٹیجی یا ٹریڈ اسکینر تبدیل نہیں کرتے۔", "Current source: MEXC USDT perpetuals. This local page cannot see charts open in another phone app; that broker needs its own data API/feed connection. Rule engine evaluates after a candle closes, so it cannot promise a signal before the next candle starts. Optional AI confirmation is ; neither AI nor technical analysis can guarantee a future candle or profit.":"موجودہ ذریعہ: MEXC USDT پرپیچوئلز۔ یہ مقامی صفحہ دوسری فون ایپ کے کھلے چارٹس نہیں دیکھ سکتا؛ اس بروکر کے لیے اس کی اپنی ڈیٹا API/فیڈ درکار ہے۔ قواعد کا نظام کینڈل بند ہونے کے بعد جانچتا ہے، اس لیے اگلی کینڈل سے پہلے سگنل کا وعدہ نہیں کر سکتا۔ AI کی تصدیق اختیاری ہے؛ AI یا تکنیکی تجزیہ مستقبل کی کینڈل یا منافع کی ضمانت نہیں دے سکتا۔"
+      },
+      hi: {
+        "Market Analysis Desk":"मार्केट विश्लेषण डेस्क", "Tick-updated live candles · provisional buyer/seller flow · confirmed rule signals after candle close":"लाइव कैंडल हर टिक पर अपडेट · खरीदार/विक्रेता का अस्थायी दबाव · पुष्टि किए गए नियम संकेत कैंडल बंद होने पर",
+        "Timezone":"समय क्षेत्र", "Language":"भाषा", "Connecting…":"कनेक्ट हो रहा है…", "Overview":"अवलोकन", "Charts":"चार्ट", "Trade plan & scan":"ट्रेड योजना और स्कैन", "News & guide":"समाचार और मार्गदर्शिका",
+        "What should I do on this configured pair?":"इस चुनी हुई जोड़ी पर क्या करना चाहिए?", "Waiting for market data":"मार्केट डेटा का इंतज़ार", "The rule engine has not issued a decision yet.":"नियम इंजन ने अभी कोई फैसला नहीं दिया है।", "Entry chart · trend filter · higher-timeframe context":"एंट्री चार्ट · ट्रेंड फ़िल्टर · बड़े टाइमफ़्रेम का संदर्भ",
+        "Last price":"आख़िरी कीमत", "Spread (bps)":"स्प्रेड (bps)", "Order book imbalance":"ऑर्डर बुक असंतुलन", "CVD slope":"CVD ढलान", "Live price · tick-updated":"लाइव कीमत · हर टिक पर अपडेट", "Active candle timer":"चालू कैंडल का टाइमर", "Waiting":"इंतज़ार", "Live buyer / seller pressure":"लाइव खरीदार / विक्रेता दबाव", "Today's PnL":"आज का PnL", "Daily loss used":"आज का इस्तेमाल हुआ नुकसान",
+        "Strategy decision":"रणनीति का फैसला", "FRESH DATA":"ताज़ा डेटा", "STALE DATA":"पुराना डेटा", "WAIT":"इंतज़ार", "WAIT · NO TRADE":"इंतज़ार · कोई ट्रेड नहीं", "Waiting for a completed candle and valid market data.":"कैंडल बंद होने और सही मार्केट डेटा का इंतज़ार है।", "Rule score · not win probability":"नियम स्कोर · जीतने की संभावना नहीं", "Entry":"एंट्री", "Stop loss":"स्टॉप लॉस", "Take profit":"टेक प्रॉफ़िट", "Entry chart trend":"एंट्री चार्ट का ट्रेंड", "Confirmed swing high":"पुष्ट स्विंग हाई", "Confirmed swing low":"पुष्ट स्विंग लो", "Loss streak / cooldown":"लगातार नुकसान / विराम", "Open positions":"खुली पोज़िशन", "Pair":"जोड़ी", "Side":"दिशा", "Quantity":"मात्रा", "SL":"SL", "TP":"TP", "Unrealized":"अप्राप्त लाभ/हानि", "No open positions":"कोई खुली पोज़िशन नहीं",
+        "Multi-timeframe direction":"अलग-अलग टाइमफ़्रेम की दिशा", "Green candles close up, red candles close down. EMA lines and volume are context; the rule-based decision is shown separately.":"हरी कैंडल ऊपर और लाल कैंडल नीचे बंद होती है। EMA लाइनें और वॉल्यूम संदर्भ देते हैं; नियमों का फैसला अलग दिखाया गया है।", "Fast / slow EMA":"तेज़ / धीमा EMA", "RSI · ATR · MACD / signal":"RSI · ATR · MACD / सिग्नल",
+        "Chart explorer":"चार्ट एक्सप्लोरर", "Pair and timeframe will appear here.":"जोड़ी और टाइमफ़्रेम यहाँ दिखेंगे।", "Loading":"लोड हो रहा है", "Back to MEXC chart":"MEXC चार्ट पर वापस", "Full page chart":"पूरा पेज चार्ट", "Exit full page":"पूरा पेज बंद करें", "Chart overlays":"चार्ट परतें",
+        "Bollinger bands":"बोलिंगर बैंड", "Order blocks / FVG":"ऑर्डर ब्लॉक / FVG", "Swings / BOS / CHoCH":"स्विंग / BOS / CHoCH", "Liquidity / levels":"लिक्विडिटी / स्तर", "Fibonacci":"फिबोनाची", "Green candle · close above open":"हरी कैंडल · क्लोज़ ओपन से ऊपर", "Red candle · close below open":"लाल कैंडल · क्लोज़ ओपन से नीचे", "EMA fast":"तेज़ EMA", "EMA slow":"धीमा EMA", "Bullish zones":"तेज़ी के ज़ोन", "Bearish zones":"मंदी के ज़ोन", "Bars at bottom = traded volume":"नीचे की बार = ट्रेड हुआ वॉल्यूम", "Dotted line = current live price · pressure label is provisional":"बिंदीदार लाइन = अभी की लाइव कीमत · दबाव लेबल अस्थायी है", "Scroll on chart to zoom · double-click to reset · hover for OHLCV, EMA and VWAP values.":"ज़ूम करने के लिए चार्ट पर स्क्रॉल करें · रीसेट के लिए डबल-क्लिक करें · OHLCV, EMA और VWAP देखने के लिए कर्सर रखें।",
+        "Timeframe":"टाइमफ़्रेम", "＋ Add chart":"＋ चार्ट जोड़ें", "Configured pairs · add/remove charts below":"तय की गई जोड़ियाँ · नीचे चार्ट जोड़ें/हटाएँ", "Binance and MT5 market charts":"Binance और MT5 मार्केट चार्ट", "Every active pair is searchable; chart history loads only for the pairs you add.":"सभी सक्रिय जोड़ियाँ खोजी जा सकती हैं; चार्ट इतिहास केवल जोड़ी जोड़ने पर लोड होगा।", "READ-ONLY CHART DATA":"केवल देखने के लिए चार्ट डेटा", "Market source":"मार्केट स्रोत", "Binance USDⓈ-M futures":"Binance USDⓈ-M फ़्यूचर्स", "Binance Spot":"Binance स्पॉट", "Binance COIN-M futures":"Binance COIN-M फ़्यूचर्स", "MT5 broker symbols":"MT5 ब्रोकर सिंबल", "Search pair":"जोड़ी खोजें", "Type symbol, e.g. BTCUSDT or EURUSD":"सिंबल लिखें, जैसे BTCUSDT या EURUSD", "Refresh markets":"मार्केट रीफ़्रेश करें", "＋ Add market chart":"＋ मार्केट चार्ट जोड़ें", "Open Charts to load current Binance markets.":"अभी की Binance मार्केट लोड करने के लिए चार्ट खोलें।", "Selected chart role":"चुने हुए चार्ट की भूमिका", "Chart ki explanation yahan aayegi.":"चार्ट का विवरण यहाँ आएगा।", "Current trend is loading.":"अभी का ट्रेंड लोड हो रहा है।", "Multiple live charts":"कई लाइव चार्ट", "Binance and MT5 live market charts":"Binance और MT5 लाइव मार्केट चार्ट",
+        "Trade plan · selected pair":"ट्रेड योजना · चुनी हुई जोड़ी", "No entry signal":"एंट्री सिग्नल नहीं", "Wait for the configured rules to agree.":"तय नियमों के सहमत होने का इंतज़ार करें।", "The rule engine evaluates after candle close. The next candle may already have started.":"नियम इंजन कैंडल बंद होने पर जाँचता है। अगली कैंडल शायद शुरू हो चुकी हो।", "Risk / reward":"जोखिम / इनाम", "Potential gross target move · per 1 base unit":"संभावित कुल टारगेट बदलाव · हर 1 बेस यूनिट", "Potential gross move":"संभावित कुल बदलाव", "Stop distance · per 1 base unit":"स्टॉप की दूरी · हर 1 बेस यूनिट", "WAIT: approved entry/target nahi; possible move calculate nahi ho sakta.":"इंतज़ार: मंज़ूर एंट्री/टारगेट नहीं; संभावित बदलाव नहीं निकाला जा सकता।", "Configured market scan":"तय मार्केट स्कैन", "Only configured pairs are monitored.":"सिर्फ तय जोड़ियों पर नज़र रखी जाती है।", "Decision":"फैसला", "Trend (entry / trend / HTF)":"ट्रेंड (एंट्री / ट्रेंड / HTF)", "Reason / plan":"कारण / योजना", "The MEXC strategy scanner checks only pairs listed in":"MEXC रणनीति स्कैनर केवल यहाँ दी गई जोड़ियाँ जाँचता है:", "Crypto news":"क्रिप्टो समाचार", "Configured RSS publishers · refreshed every minute · headlines are context, not trade signals.":"तय RSS प्रकाशक · हर मिनट अपडेट · सुर्खियाँ संदर्भ हैं, ट्रेड संकेत नहीं।", "Waiting for RSS feeds":"RSS फ़ीड का इंतज़ार", "News is loading.":"समाचार लोड हो रहा है।", "Headlines link to their publishers. Read the full article and verify facts before using them.":"सुर्खी पर क्लिक करने से प्रकाशक का पेज खुलेगा। उपयोग से पहले पूरा लेख पढ़ें और जानकारी जाँचें।", "Aasaan chart guide · Roman Urdu":"आसान चार्ट मार्गदर्शिका · हिंदी", "disabled":"बंद",
+        "Trading pair":"ट्रेडिंग जोड़ी", "Dashboard pages":"डैशबोर्ड पेज", "Add chart pair":"चार्ट जोड़ी जोड़ें", "Add chart timeframe":"चार्ट टाइमफ़्रेम जोड़ें", "Large interactive candlestick chart":"बड़ा इंटरैक्टिव कैंडलस्टिक चार्ट", "Search pair":"जोड़ी खोजें", "Open full page":"पूरा पेज खोलें", "Remove":"हटाएँ", "1 minute":"1 मिनट", "5 minutes":"5 मिनट", "15 minutes":"15 मिनट", "30 minutes":"30 मिनट", "1 hour":"1 घंटा", "4 hours":"4 घंटे", "1 day":"1 दिन", "Live candle feed is loading…":"लाइव कैंडल फ़ीड लोड हो रही है…", "Loading market history…":"मार्केट इतिहास लोड हो रहा है…",
+        "1m · Entry chart":"1m · एंट्री चार्ट", "15m · Trend filter":"15m · ट्रेंड फ़िल्टर", "1h · Bara rujhan":"1h · बड़ा रुझान", "Red / green candle":"लाल / हरी कैंडल", "EMA / VWAP / volume":"EMA / VWAP / वॉल्यूम", "BOS / CHoCH":"BOS / CHoCH", "Order block / FVG":"ऑर्डर ब्लॉक / FVG", "Liquidity / sweep":"लिक्विडिटी / स्वीप", "Support / resistance / trendline":"सपोर्ट / रेज़िस्टेंस / ट्रेंड लाइन", "Fibonacci / equilibrium":"फिबोनाची / संतुलन", "Bollinger bands / ATR / RSI / MACD":"बोलिंगर बैंड / ATR / RSI / MACD", "Local time zone":"स्थानीय समय क्षेत्र", "Profit / risk":"मुनाफ़ा / जोखिम", "WAIT ka matlab":"इंतज़ार का मतलब",
+        "Har candle 1 minute ki price movement hai. Bot closed 1m candle par entry rules check karta hai; sirf candle green hone par buy nahi.":"हर कैंडल एक मिनट की कीमत की हलचल दिखाती है। बॉट बंद 1m कैंडल पर एंट्री नियम जाँचता है; सिर्फ कैंडल हरी होने पर खरीद नहीं करता।", "Har candle 15 minutes ki hai. Yeh short-term direction confirm karta hai; bullish ho to strategy short/sell rok sakti hai.":"हर कैंडल 15 मिनट की है। यह छोटी अवधि की दिशा की पुष्टि करती है; तेज़ी हो तो रणनीति शॉर्ट/बिक्री रोक सकती है।", "Har candle 1 hour ki hai. Yeh broader trend dikhata hai, exact entry point nahi.":"हर कैंडल एक घंटे की है। यह बड़ा ट्रेंड दिखाती है, सही एंट्री पॉइंट नहीं।", "Green: close, open se upar. Red: close, open se neeche. Wick us candle ka high aur low dikhati hai.":"हरा: क्लोज़, ओपन से ऊपर। लाल: क्लोज़, ओपन से नीचे। विक उस कैंडल का ऊँचा और निचला भाव दिखाती है।", "Blue fast EMA, purple slow EMA, orange EMA 200; cyan VWAP. Neeche volume bars traded quantity dikhate hain. Yeh context hain, guaranteed signal nahi.":"नीला तेज़ EMA, बैंगनी धीमा EMA, नारंगी EMA 200; सियान VWAP। नीचे वॉल्यूम बार ट्रेड की मात्रा दिखाते हैं। यह संदर्भ है, पक्का संकेत नहीं।", "Confirmed swing ke paar candle close ho to structure break mark hota hai. Yeh past structure batata hai, next move confirm nahi karta.":"पुष्ट स्विंग के पार कैंडल बंद हो तो स्ट्रक्चर ब्रेक दिखता है। यह पुराना स्ट्रक्चर बताता है, अगली चाल की पुष्टि नहीं करता।", "Shaded zones strategy ke calculated supply/demand area aur three-candle gap dikhate hain. Zone touch akela entry signal nahi.":"रंगीन ज़ोन रणनीति के हिसाब से सप्लाई/डिमांड क्षेत्र और तीन कैंडल का गैप दिखाते हैं। ज़ोन छूना अकेला एंट्री संकेत नहीं है।", "EQH/EQL repeated swing levels hain. Sweep marker wick ke level paar ja kar close wapas aane ka recorded pattern dikhata hai.":"EQH/EQL दोहराए गए स्विंग स्तर हैं। स्वीप निशान विक का स्तर पार करके वापस बंद होने का रिकॉर्ड किया गया पैटर्न दिखाता है।", "Lines confirmed swing highs/lows ko jorti ya extend karti hain; market in levels ko tod sakta hai.":"रेखाएँ पुष्ट स्विंग हाई/लो को जोड़ती या आगे बढ़ाती हैं; मार्केट इन स्तरों को तोड़ सकता है।", "Levels latest confirmed swing range se bante hain. Discount/premium location samajhne ka tool hai, buy/sell guarantee nahi.":"स्तर सबसे नई पुष्ट स्विंग रेंज से बनते हैं। डिस्काउंट/प्रीमियम की जगह समझने का तरीका है, खरीद/बिक्री की गारंटी नहीं।", "Volatility aur momentum context. In indicators ka crossover ya band touch akela trade trigger nahi.":"उतार-चढ़ाव और गति का संदर्भ। इन संकेतकों का क्रॉसओवर या बैंड छूना अकेले ट्रेड शुरू करने का संकेत नहीं।", "Chart timestamps aapke browser ke local time me hain; daily VWAP reset UTC din ke start par hota hai.":"चार्ट का समय आपके ब्राउज़र के स्थानीय समय में है; दैनिक VWAP, UTC दिन शुरू होने पर रीसेट होता है।", "Trade plan ka target-distance gross estimate hai; quantity, fees, slippage ke baghair actual PnL nahi. TP hit hona guaranteed nahi.":"ट्रेड योजना की टारगेट दूरी कुल अनुमान है; मात्रा, फ़ीस और स्लिपेज के बिना यह असली PnL नहीं है। TP लगने की गारंटी नहीं।", "Abhi configured filters match nahi. Blank entry/SL/TP ka matlab approved plan nahi; buy/sell force na karein.":"अभी तय फ़िल्टर मेल नहीं खाते। खाली एंट्री/SL/TP का मतलब मंज़ूर योजना नहीं; ज़बरदस्ती खरीद/बिक्री न करें।",
+        "The MEXC strategy scanner checks only pairs listed in config.yaml. The Charts page separately provides searchable Binance Spot, USDⓈ-M, COIN-M, and logged-in MT5 symbol catalogs for read-only charting; add a chart to load its history and live feed. Extra charts do not change the MEXC strategy or trade scanner.":"MEXC रणनीति स्कैनर केवल config.yaml में दी गई जोड़ियाँ जाँचता है। चार्ट पेज पर Binance Spot, USDⓈ-M, COIN-M और लॉग-इन MT5 सिंबल केवल देखने के लिए अलग मिलते हैं; इतिहास और लाइव फ़ीड लोड करने के लिए चार्ट जोड़ें। अतिरिक्त चार्ट MEXC रणनीति या ट्रेड स्कैनर नहीं बदलते।", "Current source: MEXC USDT perpetuals. This local page cannot see charts open in another phone app; that broker needs its own data API/feed connection. Rule engine evaluates after a candle closes, so it cannot promise a signal before the next candle starts. Optional AI confirmation is ; neither AI nor technical analysis can guarantee a future candle or profit.":"अभी का स्रोत: MEXC USDT परपेचुअल। यह स्थानीय पेज दूसरे फ़ोन ऐप में खुले चार्ट नहीं देख सकता; उस ब्रोकर का अपना डेटा API/फ़ीड चाहिए। नियम इंजन कैंडल बंद होने के बाद जाँचता है, इसलिए अगली कैंडल शुरू होने से पहले संकेत का वादा नहीं कर सकता। AI पुष्टि वैकल्पिक है; AI या तकनीकी विश्लेषण भविष्य की कैंडल या मुनाफ़े की गारंटी नहीं दे सकता।"
+      }
+    };
+    Object.assign(localeText.ur, {
+      "The MEXC strategy scanner checks only pairs listed in": "MEXC اسٹریٹیجی اسکینر صرف ان جوڑیوں کو چیک کرتا ہے جو یہاں درج ہیں:",
+      ". The Charts page separately provides searchable Binance Spot, USDⓈ-M, COIN-M, and logged-in MT5 symbol catalogs for read-only charting; add a chart to load its history and live feed. Extra charts do not change the MEXC strategy or trade scanner.": "۔ چارٹس صفحے پر Binance Spot، USDⓈ-M، COIN-M اور لاگ اِن MT5 کے سمبل صرف دیکھنے کے لیے تلاش کیے جا سکتے ہیں؛ ہسٹری اور لائیو فیڈ لوڈ کرنے کے لیے چارٹ شامل کریں۔ اضافی چارٹس MEXC اسٹریٹیجی یا ٹریڈ اسکینر تبدیل نہیں کرتے۔",
+      "Current source: MEXC USDT perpetuals. This local page cannot see charts open in another phone app; that broker needs its own data API/feed connection. Rule engine evaluates after a candle closes, so it cannot promise a signal before the next candle starts. Optional AI confirmation is": "موجودہ ذریعہ MEXC USDT پرپیچوئلز ہے۔ یہ مقامی صفحہ دوسری فون ایپ میں کھلے چارٹس نہیں دیکھ سکتا؛ اس بروکر کے لیے اپنی ڈیٹا API/فیڈ درکار ہے۔ قواعد کا نظام کینڈل بند ہونے کے بعد جانچتا ہے، اس لیے اگلی کینڈل سے پہلے سگنل کا وعدہ نہیں کر سکتا۔ اختیاری AI تصدیق ہے",
+      "; neither AI nor technical analysis can guarantee a future candle or profit.": "؛ AI یا تکنیکی تجزیہ مستقبل کی کینڈل یا منافع کی ضمانت نہیں دے سکتا.",
+      "enabled for rule-signal confirmation only": "صرف قواعد کے سگنل کی تصدیق کے لیے فعال", "disabled in current config": "موجودہ config میں غیر فعال"
+    });
+    Object.assign(localeText.hi, {
+      "The MEXC strategy scanner checks only pairs listed in": "MEXC रणनीति स्कैनर केवल यहाँ दी गई जोड़ियाँ जाँचता है:",
+      ". The Charts page separately provides searchable Binance Spot, USDⓈ-M, COIN-M, and logged-in MT5 symbol catalogs for read-only charting; add a chart to load its history and live feed. Extra charts do not change the MEXC strategy or trade scanner.": "। चार्ट पेज पर Binance Spot, USDⓈ-M, COIN-M और लॉग-इन MT5 सिंबल केवल देखने के लिए खोजे जा सकते हैं; इतिहास और लाइव फ़ीड लोड करने के लिए चार्ट जोड़ें। अतिरिक्त चार्ट MEXC रणनीति या ट्रेड स्कैनर नहीं बदलते।",
+      "Current source: MEXC USDT perpetuals. This local page cannot see charts open in another phone app; that broker needs its own data API/feed connection. Rule engine evaluates after a candle closes, so it cannot promise a signal before the next candle starts. Optional AI confirmation is": "अभी का स्रोत MEXC USDT परपेचुअल है। यह स्थानीय पेज दूसरे फ़ोन ऐप में खुले चार्ट नहीं देख सकता; ब्रोकर की अपनी डेटा API/फ़ीड चाहिए। नियम इंजन कैंडल बंद होने के बाद जाँचता है, इसलिए अगली कैंडल से पहले संकेत का वादा नहीं कर सकता। AI पुष्टि वैकल्पिक है",
+      "; neither AI nor technical analysis can guarantee a future candle or profit.": "; AI या तकनीकी विश्लेषण भविष्य की कैंडल या मुनाफ़े की गारंटी नहीं दे सकता।",
+      "enabled for rule-signal confirmation only": "केवल नियम संकेत की पुष्टि के लिए चालू", "disabled in current config": "मौजूदा कॉन्फ़िगरेशन में बंद"
+    });
+    Object.assign(localeText.ur, {
+      "Live configured USDT pairs": "ترتیب دی گئی USDT جوڑیوں کی لائیو قیمت", "Select a pair to switch charts": "چارٹس بدلنے کے لیے جوڑی منتخب کریں",
+      "Entry / SL / TP": "انٹری / SL / TP", "WAIT ka matlab is strategy me abhi entry approved nahi. Chart samajhne aur reasons ke liye Trade plan & scan ya News & guide page kholein.": "انتظار کا مطلب ہے کہ اسٹریٹیجی نے ابھی انٹری منظور نہیں کی۔ چارٹ اور وجوہات سمجھنے کے لیے ٹریڈ پلان اور اسکین یا خبریں اور رہنمائی صفحہ کھولیں۔",
+      "Only charts added here use Binance/MT5 data. These extra market charts do not change the MEXC strategy signals or place trades. MT5 requires the desktop terminal open and signed in to your broker.": "صرف یہاں شامل چارٹس Binance/MT5 ڈیٹا استعمال کرتے ہیں۔ یہ اضافی چارٹس MEXC اسٹریٹیجی سگنلز تبدیل یا ٹریڈ نہیں کرتے۔ MT5 کے لیے ڈیسک ٹاپ ٹرمینل کھلا ہو اور بروکر میں سائن اِن ہو۔"
+    });
+    Object.assign(localeText.hi, {
+      "Live configured USDT pairs": "तय USDT जोड़ियों की लाइव कीमत", "Select a pair to switch charts": "चार्ट बदलने के लिए जोड़ी चुनें",
+      "Entry / SL / TP": "एंट्री / SL / TP", "WAIT ka matlab is strategy me abhi entry approved nahi. Chart samajhne aur reasons ke liye Trade plan & scan ya News & guide page kholein.": "इंतज़ार का मतलब है कि रणनीति ने अभी एंट्री मंज़ूर नहीं की। चार्ट और कारण समझने के लिए ट्रेड योजना और स्कैन या समाचार और मार्गदर्शिका पेज खोलें।",
+      "Only charts added here use Binance/MT5 data. These extra market charts do not change the MEXC strategy signals or place trades. MT5 requires the desktop terminal open and signed in to your broker.": "केवल यहाँ जोड़े गए चार्ट Binance/MT5 डेटा लेते हैं। ये अतिरिक्त चार्ट MEXC रणनीति संकेत नहीं बदलते और ट्रेड नहीं करते। MT5 के लिए डेस्कटॉप टर्मिनल चालू हो और ब्रोकर में साइन-इन हो।"
+    });
+    Object.assign(localeText.ur, {
+      "MT5 broker · Forex A–Z pairs": "MT5 بروکر · Forex A–Z جوڑیاں",
+      "The supplied Forex A–Z pairs are searchable under MT5. Live candles load only when your signed-in broker offers that pair; unavailable pairs are marked.": "دی گئی Forex A–Z جوڑیاں MT5 میں تلاش کی جا سکتی ہیں۔ لائیو کینڈلز صرف تب لوڈ ہوں گی جب آپ کا سائن اِن بروکر وہ جوڑی فراہم کرے؛ دستیاب نہ ہونے والی جوڑیاں نشان زد ہیں۔"
+    });
+    Object.assign(localeText.hi, {
+      "MT5 broker · Forex A–Z pairs": "MT5 ब्रोकर · Forex A–Z जोड़ियाँ",
+      "The supplied Forex A–Z pairs are searchable under MT5. Live candles load only when your signed-in broker offers that pair; unavailable pairs are marked.": "दी गई Forex A–Z जोड़ियाँ MT5 में खोजी जा सकती हैं। लाइव कैंडल तभी लोड होंगी जब आपका साइन-इन ब्रोकर वह जोड़ी देता हो; अनुपलब्ध जोड़ियाँ चिह्नित हैं।"
+    });
+    const localeTokenFallback = {
+      ur: [["BUYERS", "خریدار"], ["SELLERS", "فروخت کنندگان"], ["LONG", "لانگ"], ["SHORT", "شارٹ"], ["PAPER", "پیپر"], ["confirmed", "تصدیق شدہ"], ["range", "رینج"], ["lower", "نچلا"], ["upper", "اوپری"], ["zone", "زون"], ["location", "جگہ"], ["condition", "شرط"], ["passed", "پوری ہوئی"], ["direction", "سمت"], ["filter", "فلٹر"], ["positive", "مثبت"], ["against", "خلاف"], ["Long", "لانگ"], ["Short", "شارٹ"], ["iska", "اس کا"], ["Yeh", "یہ"], ["ek", "ایک"], ["pakka", "یقینی"], ["kafi", "کافی"], ["pressure", "دباؤ"], ["threshold", "حد"], ["cross", "عبور"], ["karta", "کرتا"], ["karti", "کرتی"], ["kar", "کر"], ["wait", "انتظار"], ["signal", "سگنل"], ["trade", "ٹریڈ"], ["trading", "ٹریڈنگ"]],
+      hi: [["BUYERS", "खरीदार"], ["SELLERS", "विक्रेता"], ["LONG", "लॉन्ग"], ["SHORT", "शॉर्ट"], ["PAPER", "पेपर"], ["confirmed", "पुष्ट"], ["range", "रेंज"], ["lower", "निचला"], ["upper", "ऊपरी"], ["zone", "ज़ोन"], ["location", "जगह"], ["condition", "शर्त"], ["passed", "पूरी हुई"], ["direction", "दिशा"], ["filter", "फ़िल्टर"], ["positive", "सकारात्मक"], ["against", "विरुद्ध"], ["Long", "लॉन्ग"], ["Short", "शॉर्ट"], ["iska", "इसका"], ["Yeh", "यह"], ["ek", "एक"], ["pakka", "पक्का"], ["kafi", "काफ़ी"], ["pressure", "दबाव"], ["threshold", "सीमा"], ["cross", "पार"], ["karta", "करता"], ["karti", "करती"], ["kar", "कर"], ["wait", "इंतज़ार"], ["signal", "संकेत"], ["trade", "ट्रेड"], ["trading", "ट्रेडिंग"]]
+    };
+    let currentLanguage = "en";
+    const translatedTextNodes = new WeakMap(), translatedAttributes = new WeakMap();
+    function translatePhrase(source) {
+      if (currentLanguage === "en") return source;
+      const dict = localeText[currentLanguage], normalized = source.trim().replace(/\s+/g, " "), exact = dict[normalized];
+      if (exact) return exact;
+      const fxAvailable = normalized.match(/^(\d+) of (\d+) Forex pairs are offered by this MT5 broker · (\d+) broker symbols loaded · search by pair or symbol\.$/i);
+      if (fxAvailable) return currentLanguage === "ur"
+        ? `${fxAvailable[1]} / ${fxAvailable[2]} Forex جوڑیاں اس MT5 بروکر پر دستیاب ہیں · ${fxAvailable[3]} بروکر سمبل لوڈ ہوئے · جوڑی یا سمبل تلاش کریں۔`
+        : `${fxAvailable[2]} में से ${fxAvailable[1]} Forex जोड़ियाँ इस MT5 ब्रोकर पर उपलब्ध हैं · ${fxAvailable[3]} ब्रोकर सिंबल लोड हुए · जोड़ी या सिंबल खोजें।`;
+      const fxOffline = normalized.match(/^(\d+) Forex pairs listed · MT5 is offline: (.+)$/i);
+      if (fxOffline) return currentLanguage === "ur"
+        ? `${fxOffline[1]} Forex جوڑیاں فہرست میں ہیں · MT5 منقطع ہے: ${translatePhrase(fxOffline[2])}`
+        : `${fxOffline[1]} Forex जोड़ियाँ सूची में हैं · MT5 कनेक्ट नहीं है: ${translatePhrase(fxOffline[2])}`;
+      const unavailableFx = normalized.match(/^(.+?) is listed, but this MT5 broker does not offer it\.(?: Ask your broker if it offers this pair\.| MT5 status: (.+))?$/i);
+      if (unavailableFx) return currentLanguage === "ur"
+        ? `${unavailableFx[1]} فہرست میں ہے، مگر یہ MT5 بروکر اسے فراہم نہیں کرتا۔${unavailableFx[2] ? ` MT5 کی حالت: ${translatePhrase(unavailableFx[2])}` : " بروکر سے اس جوڑی کی دستیابی پوچھیں۔"}`
+        : `${unavailableFx[1]} सूची में है, लेकिन यह MT5 ब्रोकर इसे नहीं देता।${unavailableFx[2] ? ` MT5 स्थिति: ${translatePhrase(unavailableFx[2])}` : " ब्रोकर से इसकी उपलब्धता पूछें।"}`;
+      const count = normalized.match(/^(\d+) (configured )?pairs?$/i);
+      if (count) return currentLanguage === "ur" ? `${count[1]} ${count[2] ? "ترتیب دی گئی " : ""}جوڑیاں` : `${count[1]} ${count[2] ? "तय " : ""}जोड़ियाँ`;
+      const headlines = normalized.match(/^(\d+) headlines · checked (.+)$/i);
+      if (headlines) return currentLanguage === "ur" ? `${headlines[1]} سرخیاں · چیک کیا ${headlines[2]}` : `${headlines[1]} सुर्खियाँ · जाँचा ${headlines[2]}`;
+      const common = currentLanguage === "ur" ? [
+        ["LIVE CANDLE", "لائیو کینڈل"], ["LIVE DATA", "لائیو ڈیٹا"], ["READ-ONLY", "صرف مطالعہ"], ["NO TRADE", "کوئی ٹریڈ نہیں"], ["BUY-SIDE", "خرید کی سمت"], ["SELL-SIDE", "فروخت کی سمت"], ["Higher timeframe", "بڑا ٹائم فریم"], ["Trend filter", "رجحان فلٹر"], ["Chart context", "چارٹ کا تناظر"], ["BUY", "خرید"], ["SELL", "فروخت"], ["WAIT", "انتظار"], ["STALE", "پرانا"], ["FRESH", "تازہ"], ["Loading", "لوڈ ہو رہا ہے"], ["LIVE", "لائیو"], ["charts", "چارٹس"], ["chart", "چارٹ"], ["pairs", "جوڑیاں"], ["pair", "جوڑی"], ["entry", "انٹری"], ["trend", "رجحان"], ["bullish", "تیزی"], ["bearish", "مندی"], ["ranging", "محدود"], ["price", "قیمت"], ["volume", "والیوم"], ["score", "اسکور"], ["signal", "سگنل"], ["selected", "منتخب"], ["forming", "بن رہی ہے"], ["market", "مارکیٹ"], ["data", "ڈیٹا"], ["decision", "فیصلہ"], ["setup", "سیٹ اپ"], ["rules", "قواعد"], ["rule", "قاعدہ"], ["configured", "ترتیب دی گئی"], ["only", "صرف"], ["strategy", "اسٹریٹیجی"], ["bot", "بوٹ"], ["closed", "بند"], ["time", "وقت"], ["context", "تناظر"], ["open", "اوپن"], ["remove", "حذف"], ["refresh", "تازہ"], ["search", "تلاش"], ["risk", "رسک"], ["reward", "انعام"], ["profit", "منافع"], ["loss", "نقصان"], ["close", "کلوز"], ["high", "ہائی"], ["low", "لو"], ["timeframe", "ٹائم فریم"], ["minute", "منٹ"], ["minutes", "منٹ"], ["hour", "گھنٹہ"], ["hours", "گھنٹے"], ["day", "دن"], ["candle", "کینڈل"], ["candles", "کینڈلز"], ["Waiting", "انتظار"], ["for", "کے لیے"], ["after", "کے بعد"], ["Abhi", "ابھی"], ["koi", "کوئی"], ["nayi", "نئی"], ["nahi", "نہیں"], ["nahin", "نہیں"], ["na", "نہ"], ["lein", "لیں"], ["karein", "کریں"], ["aane", "آنے"], ["ka", "کا"], ["ki", "کی"], ["ke", "کے"], ["me", "میں"], ["par", "پر"], ["hai", "ہے"], ["hain", "ہیں"], ["ho", "ہو"], ["raha", "رہا"], ["rahi", "رہی"], ["rahe", "رہے"], ["yeh", "یہ"], ["is", "اس"], ["aur", "اور"], ["se", "سے"], ["ko", "کو"], ["sirf", "صرف"], ["mila", "ملا"], ["matlab", "مطلب"], ["baad", "بعد"], ["pehle", "پہلے"]
+      ] : [
+        ["LIVE CANDLE", "लाइव कैंडल"], ["LIVE DATA", "लाइव डेटा"], ["READ-ONLY", "केवल देखने के लिए"], ["NO TRADE", "कोई ट्रेड नहीं"], ["BUY-SIDE", "खरीद की दिशा"], ["SELL-SIDE", "बिक्री की दिशा"], ["Higher timeframe", "बड़ा टाइमफ़्रेम"], ["Trend filter", "ट्रेंड फ़िल्टर"], ["Chart context", "चार्ट संदर्भ"], ["BUY", "खरीदें"], ["SELL", "बेचें"], ["WAIT", "इंतज़ार"], ["STALE", "पुराना"], ["FRESH", "ताज़ा"], ["Loading", "लोड हो रहा है"], ["LIVE", "लाइव"], ["charts", "चार्ट"], ["chart", "चार्ट"], ["pairs", "जोड़ियाँ"], ["pair", "जोड़ी"], ["entry", "एंट्री"], ["trend", "ट्रेंड"], ["bullish", "तेज़ी"], ["bearish", "मंदी"], ["ranging", "सीमित"], ["price", "कीमत"], ["volume", "वॉल्यूम"], ["score", "स्कोर"], ["signal", "संकेत"], ["selected", "चुना हुआ"], ["forming", "बन रही है"], ["market", "मार्केट"], ["data", "डेटा"], ["decision", "फैसला"], ["setup", "सेटअप"], ["rules", "नियम"], ["rule", "नियम"], ["configured", "तय"], ["only", "सिर्फ़"], ["strategy", "रणनीति"], ["bot", "बॉट"], ["closed", "बंद"], ["time", "समय"], ["context", "संदर्भ"], ["open", "ओपन"], ["remove", "हटाएँ"], ["refresh", "रीफ़्रेश"], ["search", "खोजें"], ["risk", "जोखिम"], ["reward", "इनाम"], ["profit", "मुनाफ़ा"], ["loss", "नुकसान"], ["close", "क्लोज़"], ["high", "हाई"], ["low", "लो"], ["timeframe", "टाइमफ़्रेम"], ["minute", "मिनट"], ["minutes", "मिनट"], ["hour", "घंटा"], ["hours", "घंटे"], ["day", "दिन"], ["candle", "कैंडल"], ["candles", "कैंडलें"], ["Waiting", "इंतज़ार"], ["for", "के लिए"], ["after", "के बाद"], ["Abhi", "अभी"], ["koi", "कोई"], ["nayi", "नई"], ["nahi", "नहीं"], ["nahin", "नहीं"], ["na", "नहीं"], ["lein", "लें"], ["karein", "करें"], ["aane", "आने"], ["ka", "का"], ["ki", "की"], ["ke", "के"], ["me", "में"], ["par", "पर"], ["hai", "है"], ["hain", "हैं"], ["ho", "हो"], ["raha", "रहा"], ["rahi", "रही"], ["rahe", "रहे"], ["yeh", "यह"], ["is", "इस"], ["aur", "और"], ["se", "से"], ["ko", "को"], ["sirf", "सिर्फ़"], ["mila", "मिला"], ["matlab", "मतलब"], ["baad", "बाद"], ["pehle", "पहले"]
+      ];
+      common.push(...localeTokenFallback[currentLanguage]);
+      let result = source;
+      common.sort((left, right) => right[0].length - left[0].length);
+      for (const [from, to] of common) {
+        const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        result = result.replace(new RegExp(`\\b${escaped}\\b`, "gi"), to);
+      }
+      return result;
+    }
+    function shouldSkipTranslation(node) {
+      return !!node.parentElement?.closest("script,style,.news-item a,.news-meta,.pair-tab,[data-no-translate]");
+    }
+    function translateNode(node) {
+      if (!node?.parentElement || shouldSkipTranslation(node) || !node.nodeValue.trim()) return;
+      const old = translatedTextNodes.get(node), value = node.nodeValue;
+      const source = old && value === old.last ? old.source : value;
+      const leading = source.match(/^\s*/)?.[0] || "", trailing = source.match(/\s*$/)?.[0] || "", core = source.slice(leading.length, source.length - trailing.length || undefined);
+      const translated = translatePhrase(core);
+      const rendered = leading + translated + trailing;
+      translatedTextNodes.set(node, { source, last: rendered });
+      if (rendered !== value) node.nodeValue = rendered;
+    }
+    function translateAttribute(element, name) {
+      const state = translatedAttributes.get(element) || new Map(), old = state.get(name), value = element.getAttribute(name);
+      if (value == null) return;
+      const source = old && value === old.last ? old.source : value, translated = translatePhrase(source);
+      state.set(name, { source, last: translated }); translatedAttributes.set(element, state);
+      if (translated !== value) element.setAttribute(name, translated);
+    }
+    function translateSubtree(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node; while ((node = walker.nextNode())) translateNode(node);
+      if (root.nodeType === Node.ELEMENT_NODE) {
+        for (const name of ["title", "placeholder", "aria-label", "aria-valuetext"]) if (root.hasAttribute(name)) translateAttribute(root, name);
+      }
+      root.querySelectorAll?.("[title],[placeholder],[aria-label],[aria-valuetext]").forEach(element => {
+        for (const name of ["title", "placeholder", "aria-label", "aria-valuetext"]) if (element.hasAttribute(name)) translateAttribute(element, name);
+      });
+    }
+    function applyLanguage(language, persist = true) {
+      currentLanguage = ["en", "ur", "hi"].includes(language) ? language : "en";
+      document.documentElement.lang = currentLanguage;
+      document.documentElement.dir = currentLanguage === "ur" ? "rtl" : "ltr";
+      const picker = $("language-select"); if (picker) picker.value = currentLanguage;
+      if (persist) { try { localStorage.setItem(localeStorageKey, currentLanguage); } catch { } }
+      translateSubtree(document.body);
+      if (state) requestAnimationFrame(() => render(state));
+    }
+    try { currentLanguage = localStorage.getItem(localeStorageKey) || "en"; } catch { }
+    if (!["en", "ur", "hi"].includes(currentLanguage)) currentLanguage = "en";
+    const localeObserver = new MutationObserver(records => records.forEach(record => {
+      if (record.type === "characterData") translateNode(record.target);
+      else if (record.type === "attributes") translateAttribute(record.target, record.attributeName);
+      else record.addedNodes.forEach(node => { if (node.nodeType === Node.TEXT_NODE) translateNode(node); else if (node.nodeType === Node.ELEMENT_NODE) translateSubtree(node); });
+    }));
+    localeObserver.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder", "aria-label", "aria-valuetext"] });
+    document.documentElement.lang = ["en", "ur", "hi"].includes(currentLanguage) ? currentLanguage : "en";
+    document.documentElement.dir = currentLanguage === "ur" ? "rtl" : "ltr";
+    $("language-select").value = currentLanguage;
+    translateSubtree(document.body);
+    $("language-select").addEventListener("change", event => applyLanguage(event.target.value));
+    const select = $("symbol-select");
+    let state = null, selected = "", selectedPage = "overview", selectedTf = "", newsKey = null;
+    const chartCardsKey = "market-analysis-desk-chart-cards-v1", maxDashboardCharts = 12;
+    let chartCards = readChartCards();
+    const chartZoomLevels = new WeakMap();
+    const externalChartCardsKey = "market-analysis-desk-external-chart-cards-v1", maxExternalCharts = 12;
+    let externalChartCards = readExternalChartCards(), externalFocusKey = null;
+    const externalCatalogs = new Map(), externalCatalogLoads = new Map(), externalMarkets = new Map(), externalLoads = new Map(), externalErrors = new Map();
+    const externalSockets = new Map(), externalReconnectTimers = new Map(), externalPollTimers = new Map(), externalRetryDelay = new Map();
+    const chartOptions = { ema: true, bands: false, zones: true, structure: true, liquidity: true, fib: false, trade: true };
+
+    function readChartCards() { try { const saved = JSON.parse(localStorage.getItem(chartCardsKey) || "null"); return Array.isArray(saved) ? saved.filter(item => item && typeof item.symbol === "string" && typeof item.timeframe === "string") : null; } catch { return null; } }
+    function readExternalChartCards() { try { const saved = JSON.parse(localStorage.getItem(externalChartCardsKey) || "null"); return Array.isArray(saved) ? saved.filter(item => item && ["binance-spot", "binance-usdm", "binance-coinm", "mt5"].includes(item.source) && typeof item.symbol === "string" && typeof item.timeframe === "string").slice(0, maxExternalCharts) : null; } catch { return null; } }
+    function saveChartCards() { try { localStorage.setItem(chartCardsKey, JSON.stringify(chartCards)); } catch { setText("chart-grid-note", "Browser storage unavailable; chart selection will reset on reload."); } }
+    function saveExternalChartCards() { try { localStorage.setItem(externalChartCardsKey, JSON.stringify(externalChartCards)); } catch { setText("external-chart-status", "Browser storage unavailable; extra chart selection will reset after reload."); } }
+
+    function number(value, digits = 4) {
+      if (value === null || value === undefined || value === "") return "—";
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed.toLocaleString(undefined, { maximumFractionDigits: digits }) : String(value);
+    }
+    function setText(id, value) { $(id).textContent = value; }
+    function timeframeMs(tf) { return ({ "1m": 60000, "5m": 300000, "15m": 900000, "30m": 1800000, "1h": 3600000, "4h": 14400000, "1d": 86400000 })[tf] || 60000; }
+    function livePressure(market, timeframe) {
+      if (market.intrabar_metrics_available === false) return "Live price · chart only";
+      const candle = market.forming_candles?.[timeframe];
+      if (!candle) return "Waiting for live candle";
+      const cvd = Number(market.cvd_slope), obi = Number(market.obi), rising = Number(candle.c) > Number(candle.o), falling = Number(candle.c) < Number(candle.o);
+      if (rising && cvd > 0 && obi > 0) return "BUYERS ACTIVE · live, unconfirmed";
+      if (falling && cvd < 0 && obi < 0) return "SELLERS ACTIVE · live, unconfirmed";
+      return "MIXED FLOW · live, wait";
+    }
+    function renderPairTabs(symbols) {
+      const root = $("pair-tabs"), keys = symbols.map(item => item.symbol);
+      if (root.dataset.keys !== keys.join(",")) {
+        root.replaceChildren(); root.dataset.keys = keys.join(",");
+        symbols.forEach(market => {
+          const button = document.createElement("button"); button.type = "button"; button.className = "pair-tab"; button.dataset.symbol = market.symbol;
+          button.textContent = market.symbol.split(":")[0]; button.title = `Switch live chart to ${market.symbol}`;
+          button.addEventListener("click", () => { externalFocusKey = null; selected = market.symbol; select.value = selected; if (state) render(state); }); root.append(button);
+        });
+      }
+      root.querySelectorAll(".pair-tab").forEach(button => button.classList.toggle("active", button.dataset.symbol === selected));
+    }
+    function ema(values, period) {
+      const result = Array(values.length).fill(null);
+      if (!period || values.length < period) return result;
+      let current = values.slice(0, period).reduce((sum, item) => sum + item, 0) / period;
+      result[period - 1] = current;
+      const alpha = 2 / (period + 1);
+      for (let i = period; i < values.length; i++) { current = values[i] * alpha + current * (1 - alpha); result[i] = current; }
+      return result;
+    }
+    function tfName(tf) { return ({ "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "1h": "1 hour", "4h": "4 hours", "1d": "1 day" })[tf] || tf; }
+    function tfJob(tf, market) {
+      const jobs = market.strategy_timeframes || {};
+      if (tf === jobs.entry) return "Entry";
+      if (tf === jobs.trend) return "Trend filter";
+      if (tf === jobs.htf) return "Higher timeframe";
+      return "Chart context";
+    }
+    function timeframeExplanation(tf, market) {
+      const jobs = market.strategy_timeframes || {};
+      if (tf === jobs.entry) return `Yeh ${tfName(tf)} chart bot ka entry timeframe hai. Bot closed candle par setup evaluate karta hai. Signal LONG/SHORT ho tabhi paper entry, stop aur target show honge.`;
+      if (tf === jobs.trend) return `Yeh ${tfName(tf)} chart trend filter hai. Iski direction ke khilaf trade bot rok sakta hai; yeh akela entry point nahi.`;
+      if (tf === jobs.htf) return `Yeh ${tfName(tf)} chart broader market context hai. Isay direction samajhne ke liye dekhein, exact buy/sell timing ke liye nahi.`;
+      return `Yeh ${tfName(tf)} chart extra context ke liye hai. Bot ka entry timeframe ${tfName(jobs.entry || "1m")} hai.`;
+    }
+    function drawChart(canvas, candles, market, signal, timeframe, detailId = "") {
+      const ctx = canvas.getContext("2d"), rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1, width = Math.max(280, rect.width), height = Math.max(180, rect.height);
+      canvas.width = Math.floor(width * ratio); canvas.height = Math.floor(height * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+      const chartCandles = [...(candles || [])], forming = market.forming_candles?.[timeframe];
+      if (forming && (!chartCandles.length || Number(forming.t) > Number(chartCandles[chartCandles.length - 1].t))) chartCandles.push(forming);
+      const allData = chartCandles.map(c => ({ t: Number(c.t), o: Number(c.o), h: Number(c.h), l: Number(c.l), c: Number(c.c), v: Number(c.v), live: Boolean(c.live) })).filter(c => [c.t, c.o, c.h, c.l, c.c, c.v].every(Number.isFinite));
+      if (allData.length < 2) { ctx.fillStyle = "#667085"; ctx.font = "13px system-ui"; ctx.fillText(translatePhrase("Live candle feed is loading…"), 16, 28); return; }
+      const zoomKey = `${market.symbol}::${timeframe}`, zoomState = chartZoomLevels.get(canvas);
+      const visibleCount = Math.min(allData.length, Math.max(Math.min(20, allData.length), zoomState?.key === zoomKey ? zoomState.count : allData.length));
+      const offset = allData.length - visibleCount, data = allData.slice(offset), sourceLayer = market.chart_layers?.[timeframe] || {};
+      const remapEvents = items => (items || []).map(item => ({ ...item, index: Number(item.index) - offset })).filter(item => Number.isFinite(item.index) && item.index >= 0 && item.index < data.length);
+      const remapZones = items => (items || []).map(item => ({ ...item, start: Number(item.start || 0) - offset })).filter(item => Number.isFinite(item.start) && item.start < data.length).map(item => ({ ...item, start: Math.max(0, item.start) }));
+      const layer = {
+        ...sourceLayer,
+        ema_fast: (sourceLayer.ema_fast || []).slice(offset), ema_slow: (sourceLayer.ema_slow || []).slice(offset), ema_trend: (sourceLayer.ema_trend || []).slice(offset),
+        vwap: (sourceLayer.vwap || []).slice(offset), bb_upper: (sourceLayer.bb_upper || []).slice(offset), bb_lower: (sourceLayer.bb_lower || []).slice(offset),
+        order_blocks: remapZones(sourceLayer.order_blocks), fvgs: remapZones(sourceLayer.fvgs),
+        swings: remapEvents(sourceLayer.swings), breaks: remapEvents(sourceLayer.breaks), sweeps: remapEvents(sourceLayer.sweeps)
+      };
+      const signalOnChart = chartOptions.trade && timeframe === market.strategy_timeframes?.entry && signal?.type === "signal" ? signal : null;
+      const periods = market.indicator_periods || {}, hasLive = data[data.length - 1].live;
+      const appendLiveEma = (values, period) => { const result = [...(values || [])]; if (hasLive && result.length < data.length) { const prior = result[result.length - 1], close = data[data.length - 1].c; result.push(prior == null || !Number.isFinite(Number(prior)) ? null : Number(prior) + (2 / (Number(period || 1) + 1)) * (close - Number(prior))); } return result; };
+      const fastSeries = appendLiveEma(layer.ema_fast, periods.ema_fast), slowSeries = appendLiveEma(layer.ema_slow, periods.ema_slow), trendSeries = appendLiveEma(layer.ema_trend, periods.ema_trend);
+      const currentVwap = (() => { const state = layer.vwap_state || {}, bar = data[data.length - 1], volume = Math.max(0, Number(state.volume) || 0), pv = Number(state.pv) || 0, liveVolume = hasLive ? Math.max(0, bar.v) : 0; if (volume + liveVolume <= 0) return null; const typical = (bar.h + bar.l + bar.c) / 3; return (pv + typical * liveVolume) / (volume + liveVolume); })();
+      const vwapSeries = [...(layer.vwap || [])]; if (hasLive && vwapSeries.length < data.length) vwapSeries.push(currentVwap);
+      const bandLines = (() => { const upper = [...(layer.bb_upper || [])], lower = [...(layer.bb_lower || [])], period = Math.max(1, Number(periods.bb_period) || 20), deviations = Number(periods.bb_deviations) || 2; if (hasLive && upper.length < data.length) { const window = data.slice(-period).map(c => c.c); if (window.length === period) { const mean = window.reduce((sum, value) => sum + value, 0) / period, variance = window.reduce((sum, value) => sum + (value - mean) ** 2, 0) / period, width = Math.sqrt(variance) * deviations; upper.push(mean + width); lower.push(mean - width); } else { upper.push(null); lower.push(null); } } return { upper, lower }; })();
+      const chartSeries = { ema_fast: fastSeries, ema_slow: slowSeries, ema_trend: trendSeries, vwap: vwapSeries, bb_upper: bandLines.upper, bb_lower: bandLines.lower };
+      const left = 92, right = width > 1100 ? 180 : Math.min(150, Math.max(104, Math.round(width * .22))), top = 24, bottom = 28, volumeHeight = Math.max(36, height * .15), plotRight = width - right;
+      const priceBottom = height - bottom - volumeHeight - 8, priceHeight = priceBottom - top, plotWidth = plotRight - left, step = plotWidth / data.length;
+      const visibleLines = chartOptions.ema ? [chartSeries.ema_fast, chartSeries.ema_slow, chartSeries.ema_trend, chartSeries.vwap] : [];
+      if (chartOptions.bands) visibleLines.push(chartSeries.bb_upper, chartSeries.bb_lower);
+      let points = data.flatMap(c => [c.h, c.l]);
+      visibleLines.forEach(values => (values || []).forEach(v => { if (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v))) points.push(Number(v)); }));
+      if (chartOptions.zones) [...(layer.order_blocks || []), ...(layer.fvgs || [])].forEach(z => points.push(Number(z.low), Number(z.high)));
+      if (chartOptions.liquidity) (layer.liquidity || []).forEach(item => points.push(Number(item.level)));
+      if (chartOptions.fib && layer.range) (layer.range.fib || []).forEach(item => points.push(Number(item.price)));
+      if (signalOnChart) points.push(Number(signalOnChart.entry), Number(signalOnChart.stop_loss), Number(signalOnChart.take_profit));
+      points = points.filter(Number.isFinite); let min = Math.min(...points), max = Math.max(...points);
+      const pad = Math.max((max - min) * .08, Math.abs(max) * .00025, .000001); min -= pad; max += pad;
+      const y = price => top + (max - price) / (max - min) * priceHeight, xAt = index => left + step * (index + .5), annotations = [];
+      const addAnnotation = (price, label, color, priority = 5) => { const value = Number(price); if (!Number.isFinite(value) || value < min || value > max) return; const yy = y(value); if (yy >= top - 8 && yy <= priceBottom + 8) annotations.push({ value, y: yy, label, color, priority }); };
+      ctx.font = "10px ui-monospace,monospace"; ctx.lineWidth = 1; ctx.strokeStyle = "#e4e7ec";
+      for (let tick = 0; tick <= 5; tick++) { const yy = top + priceHeight * tick / 5; ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(plotRight, yy); ctx.stroke(); ctx.fillStyle = "#475467"; ctx.textAlign = "right"; ctx.fillText(number(max - (max - min) * tick / 5, 3), left - 8, yy + 3); }
+      const candleWidth = Math.max(1, Math.min(10, step * .68));
+      ctx.save(); ctx.beginPath(); ctx.rect(left, top, plotWidth, priceHeight); ctx.clip();
+      if (chartOptions.zones) {
+        const paintZone = (z, color, label) => { const start = Math.max(0, Math.min(data.length - 1, Number(z.start) || 0)), zx = xAt(start), hi = Math.max(Number(z.high), Number(z.low)), lo = Math.min(Number(z.high), Number(z.low)), zy = y(hi), zh = Math.max(2, y(lo) - zy), tone = label.startsWith("Bull") ? "#067647" : "#b42318"; ctx.fillStyle = color; ctx.fillRect(zx, zy, plotRight - zx, zh); ctx.strokeStyle = tone + "88"; ctx.setLineDash([3, 3]); ctx.strokeRect(zx, zy, plotRight - zx, zh); ctx.setLineDash([]); addAnnotation(hi, label, tone, 6); };
+        (layer.order_blocks || []).forEach(z => paintZone(z, z.side === "long" ? "rgba(22,163,74,.12)" : "rgba(220,38,38,.12)", `${z.side === "long" ? "Bull" : "Bear"} OB · ${z.status}`));
+        (layer.fvgs || []).forEach(z => paintZone(z, z.side === "long" ? "rgba(8,145,178,.11)" : "rgba(124,58,237,.10)", `${z.side === "long" ? "Bull" : "Bear"} FVG · ${Math.round(z.fill_pct)}%`));
+      }
+      if (chartOptions.liquidity && layer.range) {
+        const low = Number(layer.range.low), high = Number(layer.range.high), eq = Number(layer.range.equilibrium);
+        if ([low, high, eq].every(Number.isFinite)) { ctx.fillStyle = "rgba(22,163,74,.035)"; ctx.fillRect(left, y(eq), plotWidth, y(low) - y(eq)); ctx.fillStyle = "rgba(220,38,38,.035)"; ctx.fillRect(left, y(high), plotWidth, y(eq) - y(high)); }
+      }
+      if (chartOptions.bands) { const up = chartSeries.bb_upper || [], dn = chartSeries.bb_lower || []; ctx.beginPath(); let started = false; up.forEach((v, i) => { if (v == null || !Number.isFinite(Number(v))) return; const x = xAt(i); if (!started) { ctx.moveTo(x, y(Number(v))); started = true; } else ctx.lineTo(x, y(Number(v))); }); for (let i = dn.length - 1; i >= 0; i--) if (dn[i] != null && Number.isFinite(Number(dn[i]))) ctx.lineTo(xAt(i), y(Number(dn[i]))); if (started) { ctx.closePath(); ctx.fillStyle = "rgba(49,87,200,.055)"; ctx.fill(); } }
+      if (signalOnChart) { const e = Number(signalOnChart.entry), s = Number(signalOnChart.stop_loss), t = Number(signalOnChart.take_profit), x0 = left + Math.max(0, data.length - 18) * step; ctx.fillStyle = "rgba(22,163,74,.08)"; ctx.fillRect(x0, Math.min(y(e), y(t)), plotRight - x0, Math.abs(y(e) - y(t))); ctx.fillStyle = "rgba(220,38,38,.08)"; ctx.fillRect(x0, Math.min(y(e), y(s)), plotRight - x0, Math.abs(y(e) - y(s))); }
+      data.forEach((c, i) => { const x = xAt(i), color = c.c >= c.o ? "#16a34a" : "#dc2626"; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke(); ctx.fillRect(x - candleWidth / 2, Math.min(y(c.o), y(c.c)), candleWidth, Math.max(1, Math.abs(y(c.o) - y(c.c)))); });
+      const drawLine = (values, color, widthLine = 1.6, dash = []) => { ctx.strokeStyle = color; ctx.lineWidth = widthLine; ctx.setLineDash(dash); ctx.beginPath(); let started = false; (values || []).forEach((v, i) => { const n = Number(v); if (v == null || !Number.isFinite(n)) { started = false; return; } if (started) ctx.lineTo(xAt(i), y(n)); else { ctx.moveTo(xAt(i), y(n)); started = true; } }); ctx.stroke(); ctx.setLineDash([]); };
+      if (chartOptions.ema) { drawLine(chartSeries.ema_fast, "#2563eb"); drawLine(chartSeries.ema_slow, "#7c3aed"); drawLine(chartSeries.ema_trend, "#ea580c", 1.9); drawLine(chartSeries.vwap, "#0891b2", 1.5, [2, 3]); }
+      if (chartOptions.bands) { drawLine(chartSeries.bb_upper, "#94a3b8", 1, [4, 3]); drawLine(chartSeries.bb_lower, "#94a3b8", 1, [4, 3]); }
+      if (chartOptions.liquidity) {
+        (layer.liquidity || []).forEach(item => { const level = Number(item.level); if (!Number.isFinite(level)) return; const color = item.kind === "high" ? "#d97706" : "#0284c7"; ctx.strokeStyle = color; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(left, y(level)); ctx.lineTo(plotRight, y(level)); ctx.stroke(); ctx.setLineDash([]); addAnnotation(level, item.kind === "high" ? "EQH LIQ" : "EQL LIQ", color, 3); });
+        if (layer.range) { const eq = Number(layer.range.equilibrium); if (Number.isFinite(eq)) { ctx.strokeStyle = "#64748b"; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(left, y(eq)); ctx.lineTo(plotRight, y(eq)); ctx.stroke(); ctx.setLineDash([]); addAnnotation(eq, "EQUILIBRIUM", "#475467", 4); } }
+      }
+      if (chartOptions.fib && layer.range) (layer.range.fib || []).forEach(item => { const level = Number(item.price); if (!Number.isFinite(level)) return; const color = Number(item.ratio) === .5 ? "#64748b" : "#98a2b3"; ctx.strokeStyle = color; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(left, y(level)); ctx.lineTo(plotRight, y(level)); ctx.stroke(); ctx.setLineDash([]); addAnnotation(level, `FIB ${(Number(item.ratio) * 100).toFixed(1)}%`, "#475467", 7); });
+      if (chartOptions.structure) {
+        const swings = layer.swings || []; for (const kind of ["high", "low"]) { const pivots = swings.filter(item => item.kind === kind).slice(-2); pivots.forEach((item, index) => { const xx = xAt(Number(item.index)), yy = y(Number(item.price)), color = kind === "high" ? "#d97706" : "#0284c7"; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(xx, yy, 3, 0, Math.PI * 2); ctx.fill(); if (index === pivots.length - 1) { ctx.strokeStyle = color; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(plotRight, yy); ctx.stroke(); ctx.setLineDash([]); addAnnotation(item.price, kind === "high" ? "SWING HIGH" : "SWING LOW", color, 2); } }); if (pivots.length === 2) { const [a, b] = pivots, x1 = xAt(a.index), x2 = xAt(b.index), y1 = y(a.price), y2 = y(b.price), projected = y2 + (y2 - y1) / Math.max(1, x2 - x1) * (plotRight - x2); ctx.strokeStyle = kind === "high" ? "#d97706" : "#0284c7"; ctx.setLineDash([6, 3]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(plotRight, projected); ctx.stroke(); ctx.setLineDash([]); } }
+        (layer.breaks || []).forEach(item => { const color = item.side === "long" ? "#067647" : "#b42318", xx = xAt(item.index), yy = y(item.level); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(xx, yy, 3, 0, Math.PI * 2); ctx.fill(); addAnnotation(item.level, String(item.kind).toUpperCase(), color, 4); });
+        (layer.sweeps || []).forEach(item => { const xx = xAt(item.index), yy = y(item.level); ctx.fillStyle = "#7c3aed"; ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill(); addAnnotation(item.level, "LIQUIDITY SWEEP", "#6d28d9", 3); });
+      }
+      if (signalOnChart) [[signalOnChart.entry, "#1d4ed8", "ENTRY"], [signalOnChart.stop_loss, "#dc2626", "STOP LOSS"], [signalOnChart.take_profit, "#16a34a", "TAKE PROFIT"]].forEach(([raw, color, label]) => { const value = Number(raw); if (!Number.isFinite(value)) return; const yy = y(value); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7, 4]); ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(plotRight, yy); ctx.stroke(); ctx.setLineDash([]); addAnnotation(value, label, color, 0); });
+      const activeCandle = data[data.length - 1];
+      if (activeCandle.live) {
+        const liveY = y(activeCandle.c), pressure = livePressure(market, timeframe), pressureColor = pressure.startsWith("BUYERS") ? "#067647" : pressure.startsWith("SELLERS") ? "#b42318" : "#8a4b00";
+        ctx.strokeStyle = "#111827"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(left, liveY); ctx.lineTo(plotRight, liveY); ctx.stroke(); ctx.setLineDash([]);
+        const shortPressure = market.intrabar_metrics_available === false ? "LIVE CANDLE" : pressure.startsWith("BUYERS") ? "BUYERS · LIVE" : pressure.startsWith("SELLERS") ? "SELLERS · LIVE" : "MIXED · LIVE";
+        addAnnotation(activeCandle.c, shortPressure, pressureColor, 1);
+      }
+      ctx.restore();
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(plotRight, top, right, priceHeight); ctx.strokeStyle = "#d0d5dd"; ctx.beginPath(); ctx.moveTo(plotRight, top); ctx.lineTo(plotRight, priceBottom); ctx.stroke();
+      addAnnotation(activeCandle.c, activeCandle.live ? "LIVE PRICE" : "LAST PRICE", "#151923", 0);
+      drawAnnotationTags(ctx, annotations, { width, plotRight, right, top, bottom: priceBottom, priceHeight });
+      const maxVolume = Math.max(...data.map(c => c.v), 1), volumeTop = priceBottom + 8, volumeBottom = height - bottom;
+      data.forEach((c, i) => { const x = xAt(i), bar = c.v / maxVolume * (volumeBottom - volumeTop); ctx.fillStyle = c.c >= c.o ? "rgba(22,163,74,.55)" : "rgba(220,38,38,.55)"; ctx.fillRect(x - candleWidth / 2, volumeBottom - bar, candleWidth, bar); });
+      ctx.fillStyle = "#667085"; ctx.font = "9px system-ui"; ctx.textAlign = "left"; ctx.fillText(translatePhrase("VOLUME"), left, volumeTop - 2);
+      const every = Math.max(1, Math.floor(data.length / (width > 650 ? 8 : 4))); data.forEach((c, i) => { if (i % every) return; ctx.fillStyle = "#667085"; ctx.textAlign = "center"; ctx.fillText(new Date(c.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), xAt(i), height - 7); });
+      canvas.onwheel = event => { const xx = event.clientX - canvas.getBoundingClientRect().left; if (xx < left || xx >= plotRight) return; event.preventDefault(); const minimum = Math.min(20, allData.length), next = event.deltaY < 0 ? Math.max(minimum, Math.floor(visibleCount * .8)) : Math.min(allData.length, Math.ceil(visibleCount * 1.25)); if (next !== visibleCount) { chartZoomLevels.set(canvas, { key: zoomKey, count: next }); drawChart(canvas, candles, market, signal, timeframe, detailId); } };
+      canvas.ondblclick = () => { chartZoomLevels.delete(canvas); drawChart(canvas, candles, market, signal, timeframe, detailId); };
+      canvas.onmousemove = event => { const xx = event.clientX - canvas.getBoundingClientRect().left; if (xx < left || xx >= plotRight) return; const index = Math.max(0, Math.min(data.length - 1, Math.floor((xx - left) / step))), c = data[index], fast = chartSeries.ema_fast?.[index], slow = chartSeries.ema_slow?.[index], sessionVwap = chartSeries.vwap?.[index]; const detail = `${market.symbol} · ${tfName(timeframe)} · ${c.live ? "LIVE CANDLE · " : ""}${new Date(c.t).toLocaleString()} · O ${number(c.o, 3)} · H ${number(c.h, 3)} · L ${number(c.l, 3)} · C ${number(c.c, 3)} · Vol ${number(c.v, 4)}${fast == null ? "" : ` · EMA ${number(fast, 3)} / ${number(slow, 3)} · VWAP ${number(sessionVwap, 3)}`}`; if (detailId && $(detailId)) setText(detailId, detail); };
+      canvas.onmouseleave = () => { if (detailId && $(detailId)) setText(detailId, "Scroll on chart to zoom · double-click to reset · hover for OHLCV, EMA and VWAP values."); };
+    }
+    function drawAnnotationTags(ctx, annotations, box) {
+      const rowHeight = 27, minY = box.top + 12, maxY = box.bottom - 12, maxTags = Math.max(2, Math.floor(Math.max(0, box.priceHeight - 24) / rowHeight));
+      const tags = [...annotations].sort((a, b) => a.priority - b.priority || a.y - b.y).slice(0, maxTags).sort((a, b) => a.y - b.y);
+      if (!tags.length) return;
+      const gap = Math.min(rowHeight, Math.max(15, (maxY - minY) / Math.max(1, tags.length - 1))), rows = tags.map(tag => Math.max(minY, Math.min(maxY, tag.y)));
+      for (let i = 1; i < rows.length; i++)rows[i] = Math.max(rows[i], rows[i - 1] + gap);
+      const overflow = rows.at(-1) - maxY; if (overflow > 0) for (let i = 0; i < rows.length; i++)rows[i] -= overflow;
+      const underflow = minY - rows[0]; if (underflow > 0) for (let i = 0; i < rows.length; i++)rows[i] += underflow;
+      const tagX = box.plotRight + 4, tagWidth = box.right - 8;
+      tags.forEach((tag, index) => {
+        const center = rows[index], tagY = center - 11;
+        ctx.strokeStyle = tag.color; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(box.plotRight, tag.y); ctx.lineTo(tagX, center); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.fillRect(tagX, tagY, tagWidth, 23); ctx.strokeStyle = tag.color; ctx.strokeRect(tagX, tagY, tagWidth, 23);
+        ctx.textAlign = "left"; ctx.fillStyle = tag.color; ctx.font = "bold 10px system-ui"; ctx.fillText(translatePhrase(tag.label), tagX + 4, center - 1, tagWidth - 8);
+        ctx.fillStyle = "#151923"; ctx.font = "10px ui-monospace,monospace"; ctx.fillText(number(tag.value, 3), tagX + 4, center + 9, tagWidth - 8);
+      });
+    }
+    function biasCards(container, market, selectedTimeframe = "") {
+      const root = $(container); root.replaceChildren();
+      const analysis = market.timeframe_analysis || {};
+      Object.keys(market.candles || {}).forEach(tf => {
+        const item = analysis[tf] || {}, card = document.createElement("div"); card.className = "bias-card";
+        const title = document.createElement("b"), detail = document.createElement("span");
+        title.textContent = `${tfName(tf)} · ${tfJob(tf, market)}${tf === selectedTimeframe ? " · selected" : ""}`;
+        detail.textContent = `Structure ${String(item.trend || "unknown").toUpperCase()} · EMA ${String(item.ema_bias || "unknown").toUpperCase()} · close ${number(item.last_close, 2)}`;
+        card.append(title, detail); root.append(card);
+      });
+    }
+    function createMetric(label, value, hint) {
+      const card = document.createElement("article"); card.className = "card";
+      const name = document.createElement("div"), amount = document.createElement("div"), explanation = document.createElement("div");
+      name.className = "metric-label"; name.textContent = label; amount.className = "metric-value"; amount.textContent = value; explanation.className = "note"; explanation.textContent = hint;
+      card.append(name, amount, explanation); return card;
+    }
+    function renderPositions(positions) {
+      const body = $("positions"); body.replaceChildren();
+      if (!positions || !positions.length) { const row = document.createElement("tr"), cell = document.createElement("td"); cell.colSpan = 7; cell.className = "sub"; cell.textContent = "No open positions"; row.append(cell); body.append(row); return; }
+      positions.forEach(p => { const row = document.createElement("tr");[p.symbol, String(p.side).toUpperCase(), number(p.quantity, 8), number(p.entry, 4), number(p.stop_loss, 4), number(p.take_profit, 4), number(p.unrealized, 4)].forEach(value => { const cell = document.createElement("td"); cell.textContent = value; row.append(cell); }); body.append(row); });
+    }
+    function renderNews(items, updatedAt) {
+      const headlines = items || [], key = headlines.map(item => String(item.link) + "\n" + String(item.title)).join("\n"), changed = key !== newsKey;
+      if (changed) {
+        newsKey = key; const list = $("news-list"); list.replaceChildren();
+        if (!headlines.length) { const empty = document.createElement("div"); empty.className = "sub"; empty.textContent = "No current headlines from configured RSS sources. Market monitoring continues."; list.append(empty); }
+        headlines.slice(0, 40).forEach(item => {
+          let url; try { url = new URL(item.link); if (url.protocol !== "https:") return; } catch { return; }
+          const card = document.createElement("div"); card.className = "news-item"; const anchor = document.createElement("a"); anchor.href = url.href; anchor.target = "_blank"; anchor.rel = "noopener noreferrer"; anchor.textContent = item.title;
+          const meta = document.createElement("div"); meta.className = "news-meta"; meta.textContent = [item.source, item.published_at ? new Date(item.published_at).toLocaleString() : ""].filter(Boolean).join(" · "); card.append(anchor, meta); list.append(card);
+        });
+      }
+      const checked = updatedAt ? new Date(updatedAt).toLocaleTimeString() : "waiting";
+      setText("news-updated", `${headlines.length} headlines · checked ${checked}`);
+    }
+    function romanReason(reason, market) {
+      const jobs = market.strategy_timeframes || {}, trend = tfName(jobs.trend || "15m"), htf = tfName(jobs.htf || "1h"), entry = tfName(jobs.entry || "1m");
+      const meanings = {
+        long_bias: ["Long / buy-side bias mila.", "Yeh ek positive direction filter hai; iska matlab profit pakka nahi."],
+        short_bias: ["Short / sell-side bias mila.", "Yeh ek positive direction filter hai; iska matlab profit pakka nahi."],
+        price_in_discount: ["Price confirmed range ke lower/discount zone me hai.", "Long setup ki location condition pass hui."],
+        price_in_premium: ["Price confirmed range ke upper/premium zone me hai.", "Short setup ki location condition pass hui."],
+        retested_order_block: ["Price ne valid order block retest kiya.", "Strategy ko configured entry zone ka retest mila."],
+        retested_fvg: ["Price ne valid fair-value gap retest kiya.", "Strategy ko configured entry zone ka retest mila."],
+        recent_bos: ["Recent structure break (BOS) mila.", "Price ne confirmed swing level ke upar/neeche close diya."],
+        recent_choch: ["Recent character change (CHoCH) mila.", "Structure me mumkin direction change ka signal mila; akela is par trade nahi."],
+        recent_liquidity_sweep: ["Recent liquidity sweep detect hua.", "Swing level ke paar wick ke baad reversal evidence mila."],
+        ranging_higher_timeframe_score_penalty: ["Higher-timeframe direction fully align nahi.", "Setup pass ho sakta hai, magar strategy ne score kam kiya."],
+        trend_timeframe_bullish: [`${trend} bullish hai — is liye bot short/sell setup rok raha hai.`, "Short tabhi valid hoga jab trend aur baqi filters strategy ke mutabiq align hon."],
+        trend_timeframe_bearish: [`${trend} bearish hai — is liye bot long/buy setup rok raha hai.`, "Long side ke liye higher-timeframe confirmation nahi."],
+        htf_bullish: [`${htf} ka broader rujhan bullish hai; short setup ke khilaf hai.`, "Bari timeframe ka bullish context short ko reject karta hai."],
+        htf_bearish: [`${htf} ka broader rujhan bearish hai; long setup ke khilaf hai.`, "Bari timeframe ka bearish context long ko reject karta hai."],
+        short_not_in_premium: ["Price confirmed range ke upper/premium hissa me nahi hai.", "Short location filter pass nahi hua; sell entry ka approved level nahi."],
+        long_not_in_discount: ["Price confirmed range ke lower/discount hissa me nahi hai.", "Long location filter pass nahi hua; buy entry ka approved level nahi."],
+        obi_not_bearish: ["Order book me sellers ka pressure kafi bearish nahi.", "OBI short ke liye configured threshold cross nahi kar raha."],
+        obi_not_bullish: ["Order book me buyers ka pressure kafi bullish nahi.", "OBI long ke liye configured threshold cross nahi kar raha."],
+        cvd_not_bearish: ["Recent taker trades me sell pressure confirm nahi.", "CVD short ke liye strategy ko support nahi kar raha."],
+        cvd_not_bullish: ["Recent taker trades me buy pressure confirm nahi.", "CVD long ke liye strategy ko support nahi kar raha."],
+        entry_structure_ranging: [`${entry} structure ranging/sideways hai.`, "Entry direction clear nahi, is liye abhi buy/sell setup nahi."],
+        outside_killzone: ["Configured trading time window ke bahar hai.", "Strategy ke UTC killzone window me nahi, is liye entry filter reject hua."],
+        no_retested_fresh_zone: ["Fresh order block ya fair-value-gap retest nahi mila.", "Price ne valid zone ko retest nahi kiya; entry ka setup mukammal nahi."],
+        spread_too_wide: ["Bid/ask spread configured limit se zyada hai.", "Wide spread se fill cost barh sakti hai, is liye strategy ne roka."],
+        indicators_not_ready: ["Indicators ke liye abhi kafi closed candles nahi.", "Thora intezar karein jab tak data warm up ho."],
+        timeframe_data_not_ready: ["Ek ya zyada timeframes ka data abhi nahi mila.", "Market feed ko candles load karne dein."],
+        stale_data: ["Market data purana/stale hai.", "Fresh data aane tak trade plan par amal na karein."],
+        order_book_unavailable: ["Order book data available nahi.", "Microstructure filter bina data ke setup approve nahi karta."],
+        cvd_unavailable: ["Recent trade-flow data available nahi.", "CVD confirmation na hone se setup ruk sakta hai."],
+        outside_killzone: ["Configured UTC trading window ke bahar hai.", "Bot ke time filter ne entry reject ki."],
+        rr_below_minimum: ["Risk/reward configured minimum se kam hai.", "Potential target ke muqable stop zyada bara hai."],
+        score_below_threshold: ["Setup score required threshold se kam hai.", "Kafi confirmations nahi mile."],
+        no_retested_fresh_zone: ["Fresh zone retest nahi mila.", "Entry ke liye order block/FVG retest ka wait hai."]
+      };
+      return meanings[reason] || [reason.replaceAll("_", " "), "Yeh configured strategy ka filter pass nahi hua; detail Trade plan page par check karein."];
+    }
+    function signalSummary(market) {
+      const signal = market.stale ? null : market.signal, reasons = signal?.reasons || [];
+      if (market.stale) return ["WAIT — data fresh nahi", "Abhi koi nayi buy/sell entry na lein. Fresh market data aane ka wait karein."];
+      if (signal?.type === "signal") return [`${signal.side === "long" ? "LONG / BUY-SIDE" : "SHORT / SELL-SIDE"} setup passed`, `Is pair par configured rules pass hue. Paper plan: entry ${number(signal.entry, 4)}, stop ${number(signal.stop_loss, 4)}, target ${number(signal.take_profit, 4)}. Target hit ya profit guaranteed nahi.`];
+      if (!signal) return ["WAIT — decision abhi nahi", "Closed candle aur strategy evaluation ka wait karein."];
+      const blockedShort = reasons.some(reason => ["trend_timeframe_bullish", "htf_bullish", "short_not_in_premium", "obi_not_bearish", "cvd_not_bearish"].includes(reason));
+      const blockedLong = reasons.some(reason => ["trend_timeframe_bearish", "htf_bearish", "long_not_in_discount", "obi_not_bullish", "cvd_not_bullish"].includes(reason));
+      if (blockedShort && !blockedLong) return ["WAIT — abhi SELL/SHORT nahi", "Short ke filters reject hue. Long ka complete setup bhi pass nahi hua, is liye abhi entry nahi; reasons neeche dekhein."];
+      if (blockedLong && !blockedShort) return ["WAIT — abhi BUY/LONG nahi", "Long ke filters reject hue. Short ka complete setup bhi pass nahi hua, is liye abhi entry nahi; reasons neeche dekhein."];
+      return ["WAIT — NO TRADE", "Is waqt bot ne koi approved entry nahi di. Blank entry/stop/target ka matlab hai ke trade plan bana hi nahi; buy/sell force na karein."];
+    }
+    function renderReasonCards(market) {
+      const root = $("reason-explanations"); root.replaceChildren(); const reasons = market.stale ? ["stale_data"] : (market.signal?.reasons || []);
+      if (!reasons.length) { const card = document.createElement("div"); card.className = "explain-card"; card.textContent = market.signal?.type === "signal" ? "Configured entry filters passed. Review the paper entry, stop, target, and risk." : "Decision abhi generate nahi hua."; root.append(card); return; }
+      reasons.forEach(reason => { const [title, explanation] = romanReason(reason, market), card = document.createElement("div"), heading = document.createElement("b"), body = document.createElement("p"); card.className = "reason-card"; heading.textContent = title; body.textContent = explanation; card.append(heading, body); root.append(card); });
+    }
+    function renderScanner(symbols) {
+      const body = $("scan-rows"); body.replaceChildren(); setText("scan-count", `${symbols.length} configured ${symbols.length === 1 ? "pair" : "pairs"}`);
+      setText("watchlist-note", symbols.length === 1 ? `Watchlist me sirf ${symbols[0].symbol} configured hai.` : `Watchlist ke ${symbols.length} configured pairs scan ho rahe hain.`);
+      const sorted = [...symbols].sort((a, b) => Number(!b.stale && b.signal?.type === "signal") - Number(!a.stale && a.signal?.type === "signal") || Number(b.signal?.score || 0) - Number(a.signal?.score || 0));
+      sorted.forEach(market => {
+        const row = document.createElement("tr"), name = document.createElement("td"), decision = document.createElement("td"), score = document.createElement("td"), trends = document.createElement("td"), plan = document.createElement("td");
+        name.textContent = market.symbol; const signal = market.signal, ready = !market.stale && signal?.type === "signal", side = ready ? signal.side : "wait";
+        const chip = document.createElement("span"); chip.className = `status-chip ${side}`; chip.textContent = ready ? (side === "long" ? "LONG / BUY" : "SHORT / SELL") : (market.stale ? "STALE · WAIT" : "WAIT"); decision.append(chip);
+        score.textContent = ready ? `${signal.score} / 100` : "—";
+        const jobs = market.strategy_timeframes || {}, direction = tf => String(market.timeframe_analysis?.[tf]?.trend || "?").toUpperCase();
+        trends.textContent = `${direction(jobs.entry)} / ${direction(jobs.trend)} / ${direction(jobs.htf)}`;
+        if (ready) plan.textContent = `Entry ${number(signal.entry, 4)} · SL ${number(signal.stop_loss, 4)} · TP ${number(signal.take_profit, 4)}`;
+        else plan.textContent = market.stale ? "Fresh data ka wait; trade plan use na karein." : signal?.reasons?.length ? romanReason(signal.reasons[0], market)[0] : "Waiting for a decision";
+        row.append(name, decision, score, trends, plan); row.addEventListener("click", () => { selected = market.symbol; select.value = selected; if (state) render(state); document.querySelector('[data-page="plan"]').click(); }); body.append(row);
+      });
+      if (!symbols.length) { const row = document.createElement("tr"), cell = document.createElement("td"); cell.colSpan = 5; cell.textContent = "Waiting for configured markets"; row.append(cell); body.append(row); }
+    }
+    function populateChartSelect(node, values, label = value => value) {
+      const keys = values.map(item => typeof item === "string" ? item : item.symbol);
+      if (node.dataset.keys === keys.join("|")) return;
+      node.replaceChildren(); values.forEach(item => { const value = typeof item === "string" ? item : item.symbol, option = document.createElement("option"); option.value = value; option.textContent = label(item); node.append(option); }); node.dataset.keys = keys.join("|");
+    }
+    function makeMiniChartCard(item, index) {
+      const card = document.createElement("article"); card.className = "multi-chart-card"; card.dataset.chartKey = `${item.symbol}::${item.timeframe}`;
+      const head = document.createElement("div"); head.className = "mini-chart-head"; const labels = document.createElement("div"), name = document.createElement("div"), meta = document.createElement("div"); name.className = "mini-chart-name"; meta.className = "mini-chart-meta"; labels.append(name, meta);
+      const buttons = document.createElement("div"); buttons.className = "mini-chart-buttons"; const open = document.createElement("button"), remove = document.createElement("button"); open.type = remove.type = "button"; open.textContent = "Open full page"; remove.textContent = "Remove"; remove.title = `Remove ${item.symbol} ${item.timeframe} chart`; buttons.append(open, remove); head.append(labels, buttons);
+      const canvas = document.createElement("canvas"); canvas.setAttribute("aria-label", `${item.symbol} ${item.timeframe} candlestick chart. Scroll to zoom; double-click to reset.`); const readout = document.createElement("div"); readout.className = "multi-chart-readout"; readout.id = `chart-card-readout-${index}`; readout.textContent = "Scroll on chart to zoom · double-click to reset · hover for OHLCV."; card.append(head, canvas, readout);
+      card.addEventListener("click", event => { if (event.target.closest("button")) return; externalFocusKey = null; selected = item.symbol; select.value = selected; selectedTf = item.timeframe; if (state) render(state); });
+      open.addEventListener("click", event => { event.stopPropagation(); externalFocusKey = null; selected = item.symbol; select.value = selected; selectedTf = item.timeframe; if (state) render(state); toggleChartFullscreen(true); $("chart-explorer-card").scrollTop = 0; });
+      remove.addEventListener("click", event => { event.stopPropagation(); chartCards = chartCards.filter(chart => !(chart.symbol === item.symbol && chart.timeframe === item.timeframe)); saveChartCards(); if (state) render(state); });
+      return card;
+    }
+    function renderMultiChartGrid(symbols, timeframes) {
+      if (chartCards === null) { chartCards = symbols.map(item => ({ symbol: item.symbol, timeframe: item.strategy_timeframes?.entry || selectedTf || timeframes[0] })).slice(0, maxDashboardCharts); saveChartCards(); }
+      const valid = chartCards.filter(item => symbols.some(market => market.symbol === item.symbol) && timeframes.includes(item.timeframe)).slice(0, maxDashboardCharts);
+      if (valid.length !== chartCards.length) { chartCards = valid; saveChartCards(); }
+      populateChartSelect($("chart-add-symbol"), symbols);
+      populateChartSelect($("chart-add-timeframe"), timeframes, tf => `${tfName(tf)} · ${tf}`);
+      const root = $("multi-chart-grid"), keys = chartCards.map(item => `${item.symbol}::${item.timeframe}`), keyText = keys.join("|");
+      if (root.dataset.keys !== keyText) { root.replaceChildren(); chartCards.forEach((item, index) => root.append(makeMiniChartCard(item, index))); root.dataset.keys = keyText; }
+      setText("chart-grid-note", `${chartCards.length}/${maxDashboardCharts} charts · configured MEXC pairs · add another pair/timeframe above`);
+      chartCards.forEach((item, index) => {
+        const card = root.children[index], market = symbols.find(candidate => candidate.symbol === item.symbol); if (!card || !market) return;
+        card.classList.toggle("selected", item.symbol === selected && item.timeframe === selectedTf);
+        card.querySelector(".mini-chart-name").textContent = `${market.symbol} | ${item.timeframe} · ${tfName(item.timeframe)}`;
+        const analysis = market.timeframe_analysis?.[item.timeframe] || {}, live = market.forming_candles?.[item.timeframe];
+        card.querySelector(".mini-chart-meta").textContent = `MEXC USDT-M · ${live ? "LIVE CANDLE" : "LAST PRICE"} ${number(live?.c ?? market.price, 4)} · ${String(analysis.trend || "unknown").toUpperCase()} · ${market.stale ? "STALE" : "FRESH"}`;
+        drawChart(card.querySelector("canvas"), market.candles[item.timeframe] || [], market, market.stale ? null : market.signal, item.timeframe, `chart-card-readout-${index}`);
+      });
+    }
+    const externalTfOptions = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w", "1M"];
+    const externalSourceLabels = { "binance-spot": "Binance Spot", "binance-usdm": "Binance USDⓈ-M Futures", "binance-coinm": "Binance COIN-M Futures", "mt5": "MT5 broker" };
+    function externalChartKey(item) { return `${item.source}::${item.symbol}::${item.timeframe}`; }
+    function externalSourceTimeframes(source) { return source === "mt5" ? externalTfOptions.filter(tf => tf !== "3d") : externalTfOptions; }
+    function setExternalTimeframes(source) { const node = $("external-chart-timeframe"), keys = externalSourceTimeframes(source); if (node.dataset.keys === keys.join("|")) return; node.replaceChildren(); keys.forEach(tf => { const option = document.createElement("option"); option.value = tf; option.textContent = `${tfName(tf)} · ${tf}`; node.append(option); }); node.dataset.keys = keys.join("|"); }
+    function externalCatalogInfo(source) { return externalCatalogs.get(source) || null; }
+    function fillExternalSymbolOptions(payload) { const list = $("external-chart-symbol-list"), options = document.createDocumentFragment(); list.replaceChildren(); payload.markets.forEach(item => { const option = document.createElement("option"); option.value = item.symbol; option.label = item.label || item.symbol; options.append(option); }); list.append(options); }
+    function externalCatalogStatus(payload) {
+      if (payload.source === "mt5") {
+        const pairs = Number(payload.forex_pair_count || 0), matched = Number(payload.matched_forex_pair_count || 0), symbols = Number(payload.broker_symbol_count || 0);
+        return payload.broker_connected
+          ? `${matched} of ${pairs} Forex pairs are offered by this MT5 broker · ${symbols} broker symbols loaded · search by pair or symbol.`
+          : `${pairs} Forex pairs listed · MT5 is offline: ${payload.broker_error || "Open and sign in to your broker terminal, then refresh."}`;
+      }
+      return `${Number(payload.count || 0).toLocaleString()} ${payload.source_label} markets loaded · search by symbol.`;
+    }
+    async function loadExternalCatalog(force = false) {
+      const source = $("external-chart-source").value, existing = externalCatalogInfo(source); setExternalTimeframes(source);
+      if (existing && !force) { fillExternalSymbolOptions(existing); setText("external-chart-status", externalCatalogStatus(existing)); return existing; }
+      if (externalCatalogLoads.has(source)) return externalCatalogLoads.get(source);
+      setText("external-chart-status", `Loading ${externalSourceLabels[source]} markets…`);
+      const request = (async () => {
+        try {
+          const response = await fetch(`/api/charts/catalog?source=${encodeURIComponent(source)}${force ? "&refresh=1" : ""}`, { cache: "no-store" }), payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load market list."); externalCatalogs.set(source, payload); if ($("external-chart-source").value === source) fillExternalSymbolOptions(payload);
+          if (source === "binance-usdm" && externalChartCards === null) { const defaults = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT"], available = new Set(payload.markets.map(item => item.symbol)); externalChartCards = defaults.filter(symbol => available.has(symbol)).map(symbol => ({ source, symbol, timeframe: "1m" })); saveExternalChartCards(); }
+          if ($("external-chart-source").value === source) setText("external-chart-status", externalCatalogStatus(payload)); renderExternalMarketGrid(); return payload;
+        } catch (error) { if ($("external-chart-source").value === source) setText("external-chart-status", error?.message || "Market list unavailable. Try Refresh markets."); return null; } finally { externalCatalogLoads.delete(source); }
+      })(); externalCatalogLoads.set(source, request); return request;
+    }
+    function externalLabel(item) { const catalog = externalCatalogInfo(item.source), market = catalog?.markets?.find(entry => entry.symbol === item.symbol); return market?.label || item.symbol; }
+    function makeExternalMarket(item, payload) {
+      const tf = item.timeframe, closed = (payload.candles || []).slice(-500), form = payload.forming_candle || null, all = [...closed, ...(form ? [form] : [])], closes = closed.map(c => Number(c.c)), highs = closed.map(c => Number(c.h)), lows = closed.map(c => Number(c.l)), volumes = closed.map(c => Number(c.v)), times = closed.map(c => Number(c.t));
+      const fast = ema(closes, 20), slow = ema(closes, 50), trendLine = ema(closes, 200), last = closes.at(-1), fastLast = fast.at(-1), slowLast = slow.at(-1), trend = last == null || fastLast == null || slowLast == null ? "ranging" : last > fastLast && fastLast > slowLast ? "bullish" : last < fastLast && fastLast < slowLast ? "bearish" : "ranging";
+      return { symbol: item.symbol, data_source: payload.source_label || externalSourceLabels[item.source], source: item.source, intrabar_metrics_available: false, mode: "read-only", price: form?.c ?? all.at(-1)?.c ?? null, stale: false, updated_at: Date.now(), signal: null, obi: null, cvd_slope: null, candles: { [tf]: closed }, forming_candles: form ? { [tf]: form } : {}, chart_layers: { [tf]: { ema_fast: fast, ema_slow: slow, ema_trend: trendLine, vwap: [], vwap_state: { pv: 0, volume: 0 }, bb_upper: [], bb_lower: [], swings: [], breaks: [], order_blocks: [], fvgs: [], liquidity: [], sweeps: [], range: null } }, timeframe_analysis: { [tf]: { trend, ema_bias: trend, last_close: last } }, strategy_timeframes: { entry: tf, trend: tf, htf: tf }, indicator_periods: { ema_fast: 20, ema_slow: 50, ema_trend: 200, bb_period: 20, bb_deviations: 2 }, indicators: {} };
+    }
+    function externalMarketUrl(item, limit = 500) { const query = new URLSearchParams({ source: item.source, symbol: item.symbol, timeframe: item.timeframe, limit: String(limit) }); return `/api/charts/candles?${query}`; }
+    async function fetchExternalMarket(item, limit = 500) { const response = await fetch(externalMarketUrl(item, limit), { cache: "no-store" }), payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Chart history unavailable."); return payload; }
+    function mergeExternalPayload(item, payload, mergeHistory = false) {
+      const key = externalChartKey(item), previous = externalMarkets.get(key), tf = item.timeframe;
+      let closed = (payload.candles || []).slice(-500);
+      if (mergeHistory && previous) { const byTime = new Map((previous.candles[tf] || []).map(c => [Number(c.t), c])); closed.forEach(c => byTime.set(Number(c.t), c)); closed = [...byTime.values()].sort((a, b) => Number(a.t) - Number(b.t)).slice(-500); }
+      const updated = makeExternalMarket(item, { ...payload, candles: closed }); externalMarkets.set(key, updated); externalErrors.delete(key); return updated;
+    }
+    function activeExternalChart(key) { return externalChartCards?.some(item => externalChartKey(item) === key) || false; }
+    function renderExternalCard(item) {
+      const index = externalChartCards.findIndex(entry => externalChartKey(entry) === externalChartKey(item)); if (index < 0) return;
+      const card = $("external-chart-grid").children[index]; if (!card) return;
+      const key = externalChartKey(item), market = externalMarkets.get(key), error = externalErrors.get(key), catalog = externalCatalogInfo(item.source), marketInfo = catalog?.markets?.find(entry => entry.symbol === item.symbol), label = marketInfo?.label || item.symbol, form = market?.forming_candles?.[item.timeframe];
+      card.classList.toggle("selected", externalFocusKey === key); card.querySelector(".mini-chart-name").textContent = `${item.symbol} | ${item.timeframe} · ${tfName(item.timeframe)}`;
+      card.querySelector(".mini-chart-meta").textContent = `${market?.data_source || externalSourceLabels[item.source]} · ${label}${market ? ` · ${form ? "LIVE CANDLE" : "LIVE DATA"} ${number(form?.c ?? market.price, 5)} · ${String(market.timeframe_analysis?.[item.timeframe]?.trend || "ranging").toUpperCase()}${market.stale ? " · RECONNECTING" : ""}` : " · loading history…"}${error ? ` · ${error}` : ""}`;
+      const canvas = card.querySelector("canvas"), revision = `${key}::${market?.updated_at || "loading"}::${canvas.clientWidth}::${canvas.clientHeight}`; if (canvas.dataset.marketRevision !== revision) { drawChart(canvas, market?.candles?.[item.timeframe] || [], market || { symbol: item.symbol, forming_candles: {}, chart_layers: {}, strategy_timeframes: {} }, null, item.timeframe, `external-chart-readout-${index}`); canvas.dataset.marketRevision = revision; }
+    }
+    function refreshExternalChartKey(key) { const item = externalChartCards.find(entry => externalChartKey(entry) === key); if (!item) return; renderExternalCard(item); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); }
+    function renderExternalMarketGrid() {
+      const root = $("external-chart-grid"), cards = externalChartCards || [], keys = cards.map(externalChartKey), keyText = keys.join("|");
+      if (root.dataset.keys !== keyText) { root.replaceChildren(); cards.forEach((item, index) => root.append(makeExternalChartCard(item, index))); root.dataset.keys = keyText; }
+      cards.forEach(item => { const key = externalChartKey(item); if (!externalMarkets.has(key) && !externalLoads.has(key)) ensureExternalChart(item); renderExternalCard(item); });
+      if (externalFocusKey && !cards.some(item => externalChartKey(item) === externalFocusKey)) externalFocusKey = null;
+    }
+    function makeExternalChartCard(item, index) {
+      const card = document.createElement("article"); card.className = "multi-chart-card"; card.dataset.chartKey = externalChartKey(item);
+      const head = document.createElement("div"), labels = document.createElement("div"), name = document.createElement("div"), meta = document.createElement("div"), buttons = document.createElement("div"), open = document.createElement("button"), remove = document.createElement("button");
+      head.className = "mini-chart-head"; name.className = "mini-chart-name"; meta.className = "mini-chart-meta"; buttons.className = "mini-chart-buttons"; open.type = remove.type = "button"; open.textContent = "Open full page"; remove.textContent = "Remove"; remove.title = `Remove ${item.symbol} ${item.timeframe} chart`; open.addEventListener("click", event => { event.stopPropagation(); externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } toggleChartFullscreen(true); }); remove.addEventListener("click", event => { event.stopPropagation(); removeExternalChart(item); });
+      buttons.append(open, remove); labels.append(name, meta); head.append(labels, buttons); const canvas = document.createElement("canvas"); canvas.id = `external-chart-canvas-${index}`; canvas.setAttribute("aria-label", `${item.symbol} ${item.timeframe} ${externalSourceLabels[item.source]} candlestick chart`); const readout = document.createElement("div"); readout.id = `external-chart-readout-${index}`; readout.className = "multi-chart-readout"; readout.textContent = "Loading market history…"; card.append(head, canvas, readout);
+      card.addEventListener("click", event => { if (event.target.closest("button")) return; externalFocusKey = externalChartKey(item); if (state) { const market = state.symbols.find(entry => entry.symbol === selected) || state.symbols[0]; renderChartExplorer(market, state.symbols); } }); return card;
+    }
+    async function ensureExternalChart(item) {
+      const key = externalChartKey(item); if (externalLoads.has(key)) return externalLoads.get(key);
+      const request = (async () => {
+        try { const payload = await fetchExternalMarket(item, 500); if (!activeExternalChart(key)) return; mergeExternalPayload(item, payload); externalErrors.delete(key); renderExternalCard(item); startExternalLive(item, key); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); }
+        catch (error) { if (activeExternalChart(key)) { externalErrors.set(key, error?.message || "Chart history unavailable."); renderExternalCard(item); if (externalFocusKey === key && state && selectedPage === "charts") renderExternalFocus(item); } }
+        finally { externalLoads.delete(key); }
+      })(); externalLoads.set(key, request); return request;
+    }
+    function updateExternalKline(item, key, kline) {
+      const previous = externalMarkets.get(key); if (!previous) return;
+      const candle = { t: Number(kline.t), o: Number(kline.o), h: Number(kline.h), l: Number(kline.l), c: Number(kline.c), v: Number(kline.v), live: !kline.x, updated_at: Date.now() }; let closed = [...(previous.candles[item.timeframe] || [])], form = kline.x ? null : candle;
+      if (kline.x) { const found = closed.findIndex(existing => Number(existing.t) === candle.t); if (found >= 0) closed[found] = candle; else closed.push(candle); closed = closed.slice(-500); }
+      const market = makeExternalMarket(item, { source_label: previous.data_source, candles: closed, forming_candle: form }); market.updated_at = Date.now(); externalMarkets.set(key, market); externalErrors.delete(key); refreshExternalChartKey(key);
+    }
+    function startExternalLive(item, key) {
+      if (item.source === "mt5") { if (externalPollTimers.has(key)) return; const timer = setInterval(async () => { if (!activeExternalChart(key)) { clearInterval(timer); externalPollTimers.delete(key); return; } try { const payload = await fetchExternalMarket(item, 2); mergeExternalPayload(item, payload, true); refreshExternalChartKey(key); } catch (error) { const market = externalMarkets.get(key); if (market) market.stale = true; externalErrors.set(key, error?.message || "MT5 feed reconnecting."); refreshExternalChartKey(key); } }, 1200); externalPollTimers.set(key, timer); return; }
+      if (externalSockets.has(key) || externalReconnectTimers.has(key)) return;
+      const stream = `${item.symbol.toLowerCase()}@kline_${item.timeframe}`, url = item.source === "binance-usdm" ? `wss://fstream.binance.com/market/ws/${stream}` : item.source === "binance-coinm" ? `wss://dstream.binance.com/ws/${stream}` : `wss://stream.binance.com:9443/ws/${stream}`;
+      try { const socket = new WebSocket(url); externalSockets.set(key, socket); socket.onopen = () => { externalRetryDelay.set(key, 1000); const market = externalMarkets.get(key); if (market) { market.stale = false; refreshExternalChartKey(key); } }; socket.onmessage = event => { try { const payload = JSON.parse(event.data), data = payload.data || payload; if (data.k) updateExternalKline(item, key, data.k); } catch { } }; socket.onerror = () => socket.close(); socket.onclose = () => { externalSockets.delete(key); if (!activeExternalChart(key)) return; const delay = externalRetryDelay.get(key) || 1000; externalRetryDelay.set(key, Math.min(delay * 2, 30000)); const timer = setTimeout(() => { externalReconnectTimers.delete(key); startExternalLive(item, key); }, delay); externalReconnectTimers.set(key, timer); const market = externalMarkets.get(key); if (market) { market.stale = true; refreshExternalChartKey(key); } }; }
+      catch (error) { externalErrors.set(key, error?.message || "WebSocket unavailable."); }
+    }
+    function stopExternalLive(key) { const socket = externalSockets.get(key); if (socket) { socket.onclose = null; socket.close(); externalSockets.delete(key); } const retry = externalReconnectTimers.get(key); if (retry) { clearTimeout(retry); externalReconnectTimers.delete(key); } const poll = externalPollTimers.get(key); if (poll) { clearInterval(poll); externalPollTimers.delete(key); } externalRetryDelay.delete(key); }
+    function removeExternalChart(item) { const key = externalChartKey(item); externalChartCards = externalChartCards.filter(entry => externalChartKey(entry) !== key); saveExternalChartCards(); stopExternalLive(key); externalMarkets.delete(key); externalErrors.delete(key); if (externalFocusKey === key) { externalFocusKey = null; if ($("chart-explorer-card").classList.contains("is-fullscreen")) toggleChartFullscreen(false); } renderExternalMarketGrid(); if (state && selectedPage === "charts") render(state); }
+    async function addExternalChart() {
+      const source = $("external-chart-source").value, timeframe = $("external-chart-timeframe").value, typed = $("external-chart-symbol").value.trim();
+      let catalog = externalCatalogInfo(source); if (!catalog) catalog = await loadExternalCatalog(); if (!catalog) return;
+      const compactTyped = typed.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+      const market = catalog.markets.find(entry => entry.symbol.toLowerCase() === typed.toLowerCase() || (entry.is_forex_reference_pair && entry.symbol.replace(/[^A-Z0-9]/gi, "").toUpperCase() === compactTyped));
+      if (!market) { setText("external-chart-status", "Select an exact symbol from the search list, then add it."); return; }
+      if (market.is_forex_reference_pair && !market.available) {
+        const connection = catalog.broker_error ? ` MT5 status: ${catalog.broker_error}` : " Ask your broker if it offers this pair.";
+        setText("external-chart-status", `${market.symbol} is listed, but this MT5 broker does not offer it.${connection}`); return;
+      }
+      const item = { source, symbol: market.is_forex_reference_pair ? market.broker_symbol : market.symbol, timeframe }; if (externalChartCards === null) externalChartCards = [];
+      if (externalChartCards.some(entry => externalChartKey(entry) === externalChartKey(item))) { setText("external-chart-status", `${market.label || market.symbol} ${timeframe} is already on the page.`); return; }
+      if (externalChartCards.length >= maxExternalCharts) { setText("external-chart-status", `Maximum ${maxExternalCharts} extra market charts. Remove one before adding another.`); return; }
+      externalChartCards.push(item); saveExternalChartCards(); $("external-chart-symbol").value = ""; setText("external-chart-status", `Added ${market.label || market.symbol} · ${timeframe}.`); renderExternalMarketGrid();
+    }
+    function renderExternalFocus(item) {
+      if (!item) return; const key = externalChartKey(item), market = externalMarkets.get(key), tf = item.timeframe, chart = market || { symbol: item.symbol, forming_candles: {}, chart_layers: {}, strategy_timeframes: {} }, form = market?.forming_candles?.[tf], trend = market?.timeframe_analysis?.[tf]?.trend || "loading";
+      $("chart-focus-source-reset").hidden = false; $("timeframe-buttons").hidden = true; setText("focus-title", `${item.symbol} | ${tf} · ${tfName(tf)} chart`); setText("focus-subtitle", `${market?.data_source || externalSourceLabels[item.source]} · ${market ? market.stale ? "RECONNECTING" : "LIVE DATA" : "LOADING HISTORY"} · price ${number(form?.c ?? market?.price, 5)} · ${String(trend).toUpperCase()} · chart only`);
+      const chip = $("focus-trend"); chip.className = "status-chip wait"; chip.textContent = "READ-ONLY · NO BOT SIGNAL";
+      const canvas = $("chart-focus"), revision = `${key}::${market?.updated_at || "loading"}::${canvas.clientWidth}::${canvas.clientHeight}`; if (canvas.dataset.externalRevision !== revision) { drawChart(canvas, market?.candles?.[tf] || [], chart, null, tf, "chart-detail"); canvas.dataset.externalRevision = revision; } $("chart-bias").replaceChildren(); $("chart-indicators").replaceChildren(); setText("selected-timeframe-role", `${tfName(tf)} · ${market?.data_source || externalSourceLabels[item.source]} chart`); setText("selected-timeframe-explanation", "This is a read-only exchange/broker chart. Existing strategy signals continue to use only configured MEXC symbols."); setText("selected-timeframe-read", market ? `${market.data_source} · ${tfName(tf)} · ${form ? "LIVE CANDLE" : "closed candles"} · price ${number(form?.c ?? market.price, 5)} · ${String(trend).toUpperCase()}. This chart does not send or change trades.` : "Loading market history and opening a live chart feed.");
+    }
+    function setupExternalChartControls() { setExternalTimeframes($("external-chart-source").value); $("external-chart-source").addEventListener("change", () => { const source = $("external-chart-source").value; $("external-chart-symbol").value = ""; setExternalTimeframes(source); loadExternalCatalog(); }); $("external-chart-refresh").addEventListener("click", () => loadExternalCatalog(true)); $("external-chart-add").addEventListener("click", addExternalChart); $("external-chart-symbol").addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); addExternalChart(); } }); }
+    function renderChartExplorer(market, symbols = state?.symbols || []) {
+      renderExternalMarketGrid();
+      if (externalFocusKey) { const focused = externalChartCards?.find(item => externalChartKey(item) === externalFocusKey); if (focused) { renderExternalFocus(focused); return; } externalFocusKey = null; }
+      $("chart-focus-source-reset").hidden = true; $("timeframe-buttons").hidden = false;
+      const timeframes = Object.keys(market.candles || {}); if (!timeframes.length) return;
+      if (!timeframes.includes(selectedTf)) selectedTf = market.strategy_timeframes?.entry || timeframes[0];
+      renderMultiChartGrid(symbols, timeframes);
+      const buttons = $("timeframe-buttons");
+      if (buttons.dataset.keys !== timeframes.join(",")) {
+        buttons.replaceChildren(); buttons.dataset.keys = timeframes.join(",");
+        timeframes.forEach(tf => { const button = document.createElement("button"); button.type = "button"; button.className = "tf-button"; button.dataset.tf = tf; button.addEventListener("click", () => { externalFocusKey = null; selectedTf = tf; if (state) render(state); }); buttons.append(button); });
+      }
+      buttons.querySelectorAll("button").forEach(button => { const tf = button.dataset.tf; button.classList.toggle("active", tf === selectedTf); button.textContent = `${tfName(tf)} · ${tfJob(tf, market)}`; });
+      const analysis = market.timeframe_analysis?.[selectedTf] || {};
+      const live = market.forming_candles?.[selectedTf], pressure = livePressure(market, selectedTf);
+      setText("focus-title", `${market.symbol} | ${selectedTf} · ${tfName(selectedTf)} chart`);
+      setText("focus-subtitle", `MEXC USDT-M · ${market.stale ? "STALE DATA" : "LIVE DATA"} · price ${number(live?.c ?? market.price, 4)} · ${String(analysis.trend || "unknown").toUpperCase()} · ${tfJob(selectedTf, market)}`);
+      const signal = market.stale ? null : market.signal; $("chart-focus").dataset.externalRevision = ""; drawChart($("chart-focus"), market.candles[selectedTf] || [], market, signal, selectedTf, "chart-detail");
+      const pressureClass = pressure.startsWith("BUYERS") ? "long" : pressure.startsWith("SELLERS") ? "short" : "wait";
+      const chip = $("focus-trend"); chip.className = `status-chip ${live ? pressureClass : (analysis.trend === "bullish" ? "long" : analysis.trend === "bearish" ? "short" : "wait")}`; chip.textContent = live ? `${tfName(selectedTf)} FORMING · ${pressure}` : `${String(analysis.trend || "unknown").toUpperCase()} · EMA ${String(analysis.ema_bias || "unknown").toUpperCase()}`;
+      biasCards("chart-bias", market, selectedTf);
+      setText("selected-timeframe-role", `${tfName(selectedTf)} · ${tfJob(selectedTf, market)}`);
+      setText("selected-timeframe-explanation", timeframeExplanation(selectedTf, market));
+      const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "browser local time";
+      setText("selected-timeframe-read", live ? `LIVE ${tfName(selectedTf)} · ${new Date(Number(live.t)).toLocaleTimeString()} (${localZone}) · O ${number(live.o, 3)} · H ${number(live.h, 3)} · L ${number(live.l, 3)} · C ${number(live.c, 3)} · V ${number(live.v, 4)}. ${pressure}. Intrabar buyers/sellers reading provisional hai; confirmed trade decision closed candle ke baad aata hai.` : `Abhi: structure ${String(analysis.trend || "unknown").toUpperCase()}, EMA bias ${String(analysis.ema_bias || "unknown").toUpperCase()}. Yeh reading context hai; trade action Trade plan ke WAIT/LONG/SHORT signal se check karein.`);
+      const cards = $("chart-indicators"); cards.replaceChildren(); const values = market.indicators || {};
+      cards.append(createMetric("RSI (entry chart)", number(values.rsi, 2), "50 ke upar momentum positive, 50 ke neeche negative context; akela entry signal nahi."));
+      cards.append(createMetric("EMA fast / slow · entry", `${number(values.ema_fast, 2)} / ${number(values.ema_slow, 2)}`, "White fast EMA aur grey slow EMA; direction momentum ka context hai."));
+      cards.append(createMetric("ATR", number(values.atr, 4), "Recent candle movement ki average range; volatility ka andaza."));
+      cards.append(createMetric("MACD / signal", `${number(values.macd, 4)} / ${number(values.macd_signal, 4)}`, "Momentum comparison; crossover alone buy/sell trigger nahi."));
+      cards.append(createMetric("OBI", number(market.obi, 4), "Positive value me bids zyada, negative me asks zyada; depth-based snapshot."));
+      cards.append(createMetric("CVD slope", number(market.cvd_slope, 4), "Recent taker buy/sell volume ka signed pressure."));
+    }
+    function render(next) {
+      state = next; const symbols = next.symbols || []; if (!symbols.length) return;
+      const keys = symbols.map(item => item.symbol);
+      if (select.options.length !== keys.length || keys.some((key, index) => select.options[index]?.value !== key)) { select.replaceChildren(); keys.forEach(key => { const option = document.createElement("option"); option.value = key; option.textContent = key; select.append(option); }); if (!keys.includes(selected)) selected = keys[0]; }
+      select.value = selected; const market = symbols.find(item => item.symbol === selected) || symbols[0], signal = market.signal;
+      renderPairTabs(symbols);
+      const badge = $("mode-badge"); badge.textContent = (market.mode || "paper").toUpperCase(); badge.className = "badge " + (market.mode === "live" ? "live" : "paper");
+      const quote = market.symbol.split("/")[1]?.split(":")[0] || "USDT"; setText("market-kind", `${quote}-M PERPETUAL`);
+      setText("timezone", `Local timezone · ${Intl.DateTimeFormat().resolvedOptions().timeZone || "browser"}`);
+      const freshness = $("freshness"); freshness.textContent = market.stale ? "STALE DATA" : "FRESH DATA"; freshness.className = market.stale ? "stale" : "fresh";
+      setText("ai-mode-label", market.ai_confirmation_enabled ? "enabled for rule-signal confirmation only" : "disabled in current config");
+      setText("price", number(market.price, 4)); setText("spread", number(market.spread_bps, 4)); setText("obi", number(market.obi, 4)); setText("cvd", number(market.cvd_slope, 4));
+      const entryTf = market.strategy_timeframes?.entry || "1m", liveEntry = market.forming_candles?.[entryTf];
+      setText("live-price", number(market.price, 4)); setText("live-pressure", livePressure(market, entryTf));
+      if (liveEntry) { const remaining = Math.max(0, Math.ceil((Number(liveEntry.t) + timeframeMs(entryTf) - Date.now()) / 1000)); setText("live-bar-state", `${tfName(entryTf)} forming · ${remaining}s left`); }
+      else setText("live-bar-state", "Waiting for live tick");
+      setText("pnl", number(market.today_pnl, 4)); setText("daily-loss", number(market.daily_loss_used_pct, 2) + "%");
+      setText("ema-values", `${number(market.indicators?.ema_fast, 2)} / ${number(market.indicators?.ema_slow, 2)}`);
+      setText("indicator-values", `${number(market.indicators?.rsi, 2)} · ${number(market.indicators?.atr, 4)} · ${number(market.indicators?.macd, 4)} / ${number(market.indicators?.macd_signal, 4)}`);
+      const [action, copy] = signalSummary(market); setText("overview-action", action); setText("overview-copy", copy);
+      const activeSignal = !market.stale && signal?.type === "signal" ? signal : null;
+      $("decision-banner").className = `card decision-banner ${activeSignal ? activeSignal.side : "wait"}`;
+      const jobs = market.strategy_timeframes || {}; setText("overview-timeframes", `Is config me ${tfName(jobs.entry || "1m")} = entry chart · ${tfName(jobs.trend || "15m")} = trend filter · ${tfName(jobs.htf || "1h")} = broader context.`);
+      setText("structure-trend", String(market.structure?.trend || "—").toUpperCase());
+      setText("entry-trend-label", `${tfName(jobs.entry || "1m")} entry chart trend`);
+      setText("swing-high", number(market.structure?.swing_high, 2)); setText("swing-low", number(market.structure?.swing_low, 2));
+      const cooldown = market.cooldown_until_ms ? Math.max(0, Math.ceil((market.cooldown_until_ms - Date.now()) / 1000)) : 0; setText("loss-cooldown", `${market.loss_streak || 0} / ${cooldown ? cooldown + "s" : "—"}`);
+      const signalClass = activeSignal ? activeSignal.side : "wait", card = $("signal-card"); card.className = `card signal ${signalClass}`;
+      setText("signal-name", activeSignal ? (activeSignal.side === "long" ? "LONG SETUP · BUY-SIDE" : "SHORT SETUP · SELL-SIDE") : "WAIT · NO TRADE");
+      setText("signal-reasons", activeSignal ? "Rule-based setup passed configured filters (paper-mode plan)." : "Abhi entry approved nahi. Har rejection reason aur Roman Urdu samajh Trade plan page par dekhein.");
+      setText("score", activeSignal ? `${activeSignal.score} / 100` : "—"); setText("entry", activeSignal ? number(activeSignal.entry, 4) : "—"); setText("stop", activeSignal ? number(activeSignal.stop_loss, 4) : "—"); setText("target", activeSignal ? number(activeSignal.take_profit, 4) : "—");
+      renderPositions(market.positions || []); biasCards("overview-bias", market);
+      const preview = $("overview-charts"), tfs = Object.keys(market.candles || {});
+      if (preview.dataset.keys !== tfs.join(",")) {
+        preview.replaceChildren(); preview.dataset.keys = tfs.join(",");
+        tfs.forEach((tf, index) => { const article = document.createElement("article"), head = document.createElement("div"), title = document.createElement("h2"), meta = document.createElement("span"), canvas = document.createElement("canvas"); article.className = "card"; head.className = "chart-head"; title.className = "section-title"; title.textContent = tfName(tf); meta.className = "chart-meta"; meta.textContent = tfJob(tf, market); canvas.id = `preview-${index}`; canvas.setAttribute("aria-label", `${tfName(tf)} candlestick chart`); head.append(title, meta); article.append(head, canvas); article.addEventListener("click", () => document.querySelector('[data-page="charts"]').click()); preview.append(article); });
+      }
+      [...preview.querySelectorAll("canvas")].forEach((canvas, index) => drawChart(canvas, market.candles[tfs[index]] || [], market, activeSignal, tfs[index]));
+      setText("plan-pair", market.symbol); setText("plan-status", activeSignal ? (activeSignal.side === "long" ? "LONG / BUY-SIDE" : "SHORT / SELL-SIDE") : (market.stale ? "STALE · WAIT" : "WAIT · NO TRADE")); $("plan-status").className = `status-chip ${signalClass}`;
+      setText("plan-action", action); setText("plan-copy", copy); setText("plan-entry", activeSignal ? number(activeSignal.entry, 4) : "—"); setText("plan-stop", activeSignal ? number(activeSignal.stop_loss, 4) : "—"); setText("plan-target", activeSignal ? number(activeSignal.take_profit, 4) : "—"); setText("plan-rr", activeSignal ? `${number(activeSignal.rr, 2)} : 1` : "—");
+      const decisionTime = signal?.created_at ? new Date(Number(signal.created_at)).toLocaleString() : "waiting for a closed candle";
+      setText("plan-timing", `Decision timestamp: ${decisionTime}. Analysis runs after candle close; the next candle may already be underway.`);
+      if (activeSignal) {
+        const entryPrice = Number(activeSignal.entry), targetDistance = Math.abs(Number(activeSignal.take_profit) - entryPrice), stopDistance = Math.abs(entryPrice - Number(activeSignal.stop_loss));
+        const targetPct = entryPrice > 0 ? targetDistance / entryPrice * 100 : 0;
+        const quoteUnit = market.symbol.split("/")[1]?.split(":")[0] || "price units", baseUnit = market.symbol.split("/")[0] || "base unit";
+        setText("plan-profit", `${number(targetDistance, 6)} ${quoteUnit} / 1 ${baseUnit}`);
+        setText("plan-profit-percent", `${number(targetPct, 3)}% gross move`);
+        setText("plan-risk", `${number(stopDistance, 6)} ${quoteUnit} / 1 ${baseUnit}`);
+        setText("plan-profit-note", `Agar TP entry se fill hota hai to gross move taqriban ${number(targetDistance, 6)} ${quoteUnit} per 1 ${baseUnit}; quantity ke mutabiq scale hoga. Fees/slippage minus nahi, aur profit guaranteed nahi.`);
+      } else {
+        setText("plan-profit", "—"); setText("plan-profit-percent", "—"); setText("plan-risk", "—");
+        setText("plan-profit-note", market.stale ? "Data stale hai: fresh update tak levels aur profit estimate use na karein." : "WAIT: approved entry/target nahi; is liye potential move calculate nahi ho sakta.");
+      }
+      $("plan-card").className = `card signal ${signalClass}`; renderReasonCards(market); renderScanner(symbols);
+      if (selectedPage === "charts") renderChartExplorer(market, symbols);
+      renderNews(next.news || [], next.news_updated_at); setText("connection", market.stale ? "Market feed stale · WAIT" : (market.updated_at ? `MEXC live · ${new Date(market.updated_at).toLocaleTimeString()}` : "MEXC live · waiting for update"));
+    }
+    function activatePage(name) {
+      selectedPage = name;
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
+      document.querySelectorAll(".page-tab").forEach(button => { const active = button.dataset.page === name; button.classList.toggle("active", active); button.setAttribute("aria-selected", String(active)); });
+      if (name === "charts" && state) { renderChartExplorer(state.symbols.find(item => item.symbol === selected) || state.symbols[0], state.symbols); loadExternalCatalog(); }
+    }
+    document.querySelectorAll(".page-tab").forEach(button => button.addEventListener("click", () => activatePage(button.dataset.page)));
+    document.querySelectorAll("[data-chart-layer]").forEach(input => input.addEventListener("change", () => {
+      chartOptions[input.dataset.chartLayer] = input.checked;
+      if (state) render(state);
+    }));
+    select.addEventListener("change", () => { externalFocusKey = null; selected = select.value; if (state) render(state); });
+    $("chart-add-button").addEventListener("click", () => {
+      if (!state) { setText("chart-grid-note", "Waiting for live configured pairs to load."); return; }
+      if (chartCards === null) chartCards = [];
+      const symbol = $("chart-add-symbol").value, timeframe = $("chart-add-timeframe").value;
+      if (!symbol || !timeframe) return;
+      if (chartCards.some(item => item.symbol === symbol && item.timeframe === timeframe)) { setText("chart-grid-note", `${symbol} ${timeframe} is already on the chart page.`); return; }
+      if (chartCards.length >= maxDashboardCharts) { setText("chart-grid-note", `Maximum ${maxDashboardCharts} chart cards. Remove one before adding another.`); return; }
+      chartCards.push({ symbol, timeframe }); saveChartCards(); setText("chart-grid-note", `Added ${symbol} | ${timeframe}.`); if (state) render(state);
+    });
+    function toggleChartFullscreen(force) {
+      const explorer = $("chart-explorer-card"), active = force ?? !explorer.classList.contains("is-fullscreen");
+      explorer.classList.toggle("is-fullscreen", active); setText("chart-fullscreen", active ? "Exit full page" : "Full page chart");
+      if (state) requestAnimationFrame(() => render(state));
+    }
+    $("chart-fullscreen").addEventListener("click", () => toggleChartFullscreen());
+    $("chart-focus-source-reset").addEventListener("click", () => { externalFocusKey = null; if (state) render(state); });
+    setupExternalChartControls();
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && $("chart-explorer-card").classList.contains("is-fullscreen")) toggleChartFullscreen(false); });
+    function connect() {
+      const scheme = location.protocol === "https:" ? "wss:" : "ws:", socket = new WebSocket(scheme + "//" + location.host + "/ws");
+      socket.onopen = () => setText("connection", "Connected · waiting for data");
+      socket.onmessage = event => { try { render(JSON.parse(event.data)); } catch { setText("connection", "Invalid dashboard update"); } };
+      socket.onclose = () => { setText("connection", "Disconnected · reconnecting…"); setTimeout(connect, 1500); };
+      socket.onerror = () => socket.close();
+    }
+    window.addEventListener("resize", () => { if (state) render(state); });
+    connect();
+  </script>
+</body>
+
+</html>

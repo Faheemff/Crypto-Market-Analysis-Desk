@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <title>Signal Desk · Live Crypto &amp; Forex</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>Signal Desk</strong><small>Live crypto + Forex candles · next-bar analysis</small></div></div>
+    <div class="top-status"><span class="live-dot"></span><span id="connection-status">CONNECTING</span><span class="muted">·</span><span id="clock">—</span></div>
+  </header>
+  <main class="layout">
+    <div class="terminal-layout">
+    <section class="workspace">
+      <div class="section-heading"><div><p class="eyebrow">MARKET MONITOR</p><h1>Live chart grid</h1></div><span id="feed-label" class="pill">BINANCE SPOT</span></div>
+      <form id="add-chart" class="add-chart card">
+        <label>Market<select id="market-type"><option value="crypto">Crypto · Binance</option><option value="forex">Forex · Biquote</option></select></label>
+        <label>Pair<input id="symbol-input" list="market-list" value="BNB/USDT" autocomplete="off" placeholder="Search pair" required><datalist id="market-list"></datalist></label>
+        <label>Timeframe<select id="timeframe-input"><option>1m</option><option>3m</option><option>5m</option><option>15m</option><option>30m</option><option>1h</option><option>2h</option><option>4h</option><option>6h</option><option>8h</option><option>12h</option><option>1d</option><option>3d</option><option>1w</option></select></label>
+        <button class="primary" type="submit">＋ Add chart</button><span id="form-note" class="form-note">Up to 24 charts · search the loaded market list</span>
+      </form>
+      <div id="chart-grid" class="chart-grid"></div>
+      <div class="legend card"><strong>Chart legend</strong><span><i class="swatch up"></i>Up candle / EMA20</span><span><i class="swatch down"></i>Down candle / supply</span><span><i class="swatch live"></i>Forming candle</span><span><i class="swatch ema50"></i>EMA50</span><span><i class="swatch ema200"></i>EMA200</span><span><i class="swatch fvg"></i>FVG / support-resistance</span></div>
+      <p class="disclaimer">Probability, not certainty. This dashboard displays market analysis; it does not place orders.</p>
+    </section>
+    <aside class="side-panel">
+      <section class="card watch-card"><div class="panel-title"><div><p class="eyebrow">WATCHLIST</p><h2>Chart signals</h2></div><span id="watch-count" class="pill">0</span></div>
+        <div class="table-wrap"><table><thead><tr><th>MARKET</th><th>TREND</th><th>NEXT CANDLE</th><th>SCORE</th></tr></thead><tbody id="summary-rows"><tr><td colspan="4" class="empty-state">Connecting to market feeds…</td></tr></tbody></table></div>
+      </section>
+      <section class="card alert-settings"><p class="eyebrow">ALERTS</p><h2>Signal alerts</h2><label><input id="sound-toggle" type="checkbox"> Sound on new signal</label><label><input id="notification-toggle" type="checkbox"> Browser notification</label><p class="help-text">Alerts use the closed-candle decision. Browser permission is requested only when enabled.</p></section>
+      <section class="card macro-card"><p class="eyebrow">MACRO EVENTS</p><h2>CPI &amp; economic calendar</h2><a href="https://www.bls.gov/schedule/news_release/cpi.htm" target="_blank" rel="noopener noreferrer">Official U.S. CPI release schedule ↗</a><a href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noopener noreferrer">TradingView global economic calendar ↗</a><p class="help-text">Calendar opens from its publisher. Macro events are context only and are not used by the crypto signal rules.</p></section>
+      <section class="card risk-note"><p class="eyebrow">HOW TO READ</p><strong>Confirmed next-candle decision</strong><p>The main card shows BUY / SELL / WAIT from the selected pair and timeframe after that candle closes. Live preview is shown separately and can change each second.</p><p>Forex quotes use Biquote and may differ from your broker; Crypto quotes use Binance Spot.</p><span>Probability, not certainty.</span></section>
+    </aside>
+    </div>
+  </main>
+  <dialog id="chart-detail" class="detail-dialog">
+    <div class="detail-shell">
+      <header class="detail-header"><div><p class="eyebrow">SELECTED MARKET</p><h2 id="detail-title">Chart details</h2></div><button id="detail-close" class="close-button" type="button" aria-label="Close">×</button></header>
+      <div class="detail-columns"><section class="detail-main">
+        <div class="chart-toolbar card inner-card">
+          <div class="toolbar-row"><strong>Chart tools</strong><button type="button" data-detail-zoom="out">−</button><button type="button" data-detail-zoom="in">+</button><button type="button" data-detail-zoom="reset">Fit</button><span id="cursor-readout" class="cursor-readout">Move the cursor over a candle for OHLCV details</span></div>
+          <div class="toolbar-row tool-buttons"><button type="button" data-tool="pan" class="is-selected">Pan / Crosshair</button><button type="button" data-tool="hline">Price line</button><button type="button" data-tool="trend">Trend line</button><button type="button" data-tool="rectangle">Zone box</button><button type="button" data-tool="fib">Fibonacci</button><button type="button" data-tool="long">Long tool</button><button type="button" data-tool="short">Short tool</button><label>R:R<select id="drawing-rr"><option value="2">1:2</option><option value="3">1:3</option><option value="4">1:4</option></select></label><button id="drawing-undo" type="button">Undo</button><button id="drawing-clear" type="button">Clear drawings</button></div>
+          <p id="drawing-help" class="help-text">Drag to pan · scroll to zoom. Drawings save in this browser for each chart.</p>
+          <form id="manual-level-form" class="manual-level-form"><label>Side<select id="manual-side"><option value="BUY">Long / BUY</option><option value="SELL">Short / SELL</option></select></label><label>Entry<input id="manual-entry" type="number" step="any" required></label><label>Stop loss<input id="manual-stop" type="number" step="any" required></label><label>Take profit<input id="manual-target" type="number" step="any" required></label><button class="primary" type="submit">Add my levels</button><span id="manual-level-note" class="help-text">Personal chart annotation only; it does not place an order.</span></form>
+        </div>
+        <div class="detail-canvas-wrap"><canvas id="detail-canvas" class="detail-canvas"></canvas></div>
+        <div id="detail-signal" class="detail-signal"></div>
+        <div id="detail-preview" class="detail-signal preview-box"><div class="signal-top"><b id="detail-preview-side" class="signal-side">WAIT</b><span id="detail-preview-score" class="signal-score">PROVISIONAL · scanning</span></div><div id="detail-preview-plan" class="detail-plan">Waiting for the live preview scan.</div><p class="help-text">Rescored every second from the forming candle. It may change until the candle closes; it is not a confirmed entry.</p></div>
+        <div id="detail-metrics" class="detail-stats"></div><div class="card inner-card"><div class="panel-title"><h3>Last 20 decisions</h3><span class="muted">SQLite · persistent</span></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>SIDE</th><th>SCORE</th><th>R:R</th><th>RESULT</th></tr></thead><tbody id="result-rows"></tbody></table></div></div></section>
+        <aside class="detail-side"><section class="card inner-card"><h3>Backtest</h3><p class="help-text">Same confirmed rules · closed candles · next-bar open fill · fees and slippage applied.</p><div class="backtest-settings"><label>Fee / side %<input id="fee-setting" type="number" min="0" max="2" step="0.01" value="0.10"></label><label>Slippage / side bps<input id="slippage-setting" type="number" min="0" max="100" step="1" value="5"></label></div><button id="run-backtest" class="primary" type="button">Run backtest · up to 500 bars</button><div id="backtest-result" class="backtest-result">Backtest is not run yet.</div></section><section class="card inner-card"><h3>Last closed-candle decision</h3><div id="detail-reasons" class="detail-reasons"></div><p class="help-text">This decision is final for that candle and is recorded once. Live previews above remain provisional until close.</p></section></aside></div>
+    </div>
+  </dialog>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,10 @@
+.env
+.venv/
+*.db
+multi_chart.db*
+*.py[cod]
+logs/
+data/
+STOP
+__pycache__/
+.pytest_cache/
